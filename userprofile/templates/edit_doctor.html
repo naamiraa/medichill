@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Doctor Profile{% endblock %}
+
+{% block content %}
+<div class="p-10 max-w-4xl mx-auto">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <img src="{% static 'images/default-profile.png' %}" class="rounded-full" alt="Doctor Photo">
+            <div>
+                <h2 class="text-xl font-semibold">{{ user.full_name }}</h2>
+                <p class="text-gray-500">{{ user.email }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="mt-8 grid grid-cols-2 gap-6">
+            <div>
+                <label class="font-semibold">Full Name</label>
+                <input type="text" name="full_name" value="{{ user.full_name }}" class="w-full border p-3 rounded-lg" required>
+            </div>
+            <div>
+                <label class="font-semibold">Speciality</label>
+                <input type="text" name="speciality" value="{{ profile.speciality }}" class="w-full border p-3 rounded-lg" required>
+            </div>
+            <div>
+                <label class="font-semibold">Medical License</label>
+                <input type="text" name="medical_practice_license" value="{{ profile.medical_practice_license }}" class="w-full border p-3 rounded-lg" required>
+            </div>
+            <div>
+                <label class="font-semibold">Age</label>
+                <input type="number" name="age" value="{{ profile.age }}" class="w-full border p-3 rounded-lg" required>
+            </div>
+            <div>
+                <label class="font-semibold">Practice Days</label>
+                <input type="text" name="practice_days" value="{{ profile.practice_days }}" class="w-full border p-3 rounded-lg" required>
+            </div>
+            <div>
+                <label class="font-semibold">Practice Hours</label>
+                <input type="text" name="practice_hours" value="{{ profile.practice_hours }}" class="w-full border p-3 rounded-lg" required>
+            </div>
+        </div>
+        
+        <h3 class="mt-8 font-semibold">Contact Information</h3>
+        <div class="grid grid-cols-2 gap-6 mt-2">
+            <div>
+                <label class="font-light">Email Address</label>
+                <input type="email" name="email" value="{{ user.email }}" class="w-full border p-3 rounded-lg" required>
+            </div>
+            <div>
+                <label class="font-light">Phone Number</label>
+                <input type="text" name="phone_number" value="{{ user.phone_number }}" class="w-full border p-3 rounded-lg" required>
+            </div>
+        </div>
+        
+        <div class="mt-6 flex justify-start">
+            <button type="submit" class="bg-[#10217D] text-white px-6 py-2 rounded-lg">Save Changes</button>
+            <a href="{% url 'profile' %}" class="ml-4 text-gray-500">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
