@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Appointment System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2a7fba;
+            margin-bottom: 20px;
+        }
+        
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .search-box {
+            width: 60%;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .search-box:focus {
+            border-color: #2a7fba;
+            box-shadow: 0 0 8px rgba(42, 127, 186, 0.2);
+        }
+        
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .doctor-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+        }
+        
+        .doctor-photo {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 3px solid #2a7fba;
+        }
+        
+        .doctor-info {
+            padding: 20px;
+        }
+        
+        .doctor-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .doctor-specialty {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .doctor-time {
+            display: flex;
+            align-items: center;
+            color: #2a7fba;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .doctor-time i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .book-btn {
+            display: block;
+            width: 100%;
+            background-color: #2a7fba;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background-color 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+        
+        .book-btn:hover {
+            background-color: #1e6ca1;
+        }
+        
+        .specialty-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background-color: #e1f0fa;
+            color: #2a7fba;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .doctor-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .search-box {
+                width: 80%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cari Dokter</h1>
+        </header>
+        
+        <div class="search-container">
+            <input type="text" class="search-box" placeholder="Search doctors by name or specialty...">
+        </div>
+        
+        <div class="doctor-grid">
+            <!-- Doctor 1 -->
+            <div class="doctor-card">
+                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Dr Y K Mishra" class="doctor-photo">
+                <div class="doctor-info">
+                    <div class="doctor-name">Dr Y K Mishra</div>
+                    <span class="doctor-specialty">Dokter Umum</span>
+                    <span class="specialty-tag">General Practitioner</span>
+                    <div class="doctor-time">
+                        <i class="far fa-clock"></i> 09:00 - 14:00
+                    </div>
+                    <a href="#" class="book-btn">Book Appointment</a>
+                </div>
+            </div>
+            
+            <!-- Doctor 2 -->
+            <div class="doctor-card">
+                <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Dr. Sandeep Valshyy" class="doctor-photo">
+                <div class="doctor-info">
+                    <div class="doctor-name">Dr. Sandeep Valshyy</div>
+                    <span class="doctor-specialty">Dokter Medo</span>
+                    <span class="specialty-tag">Specialist</span>
+                    <div class="doctor-time">
+                        <i class="far fa-clock"></i> 09:00 - 14:00
+                    </div>
+                    <a href="#" class="book-btn">Book Appointment</a>
+                </div>
+            </div>
+            
+            <!-- Doctor 3 -->
+            <div class="doctor-card">
+                <img src="https://randomuser.me/api/portraits/men/22.jpg" alt="Dr. Rajeev Verma" class="doctor-photo">
+                <div class="doctor-info">
+                    <div class="doctor-name">Dr. Rajeev Verma</div>
+                    <span class="doctor-specialty">Dokter Medo</span>
+                    <span class="specialty-tag">Specialist</span>
+                    <div class="doctor-time">
+                        <i class="far fa-clock"></i> 09:00 - 14:00
+                    </div>
+                    <a href="#" class="book-btn">Book Appointment</a>
+                </div>
+            </div>
+            
+            <!-- Doctor 4 -->
+            <div class="doctor-card">
+                <img src="https://randomuser.me/api/portraits/men/67.jpg" alt="Dr. Ajay Koul" class="doctor-photo">
+                <div class="doctor-info">
+                    <div class="doctor-name">Dr. Ajay Koul</div>
+                    <span class="doctor-specialty">Dokter Umum</span>
+                    <span class="specialty-tag">General Practitioner</span>
+                    <div class="doctor-time">
+                        <i class="far fa-clock"></i> 14:00 - 20:00
+                    </div>
+                    <a href="#" class="book-btn">Book Appointment</a>
+                </div>
+            </div>
+            
+            <!-- Doctor 5 -->
+            <div class="doctor-card">
+                <img src="https://randomuser.me/api/portraits/men/51.jpg" alt="Dr Naresh Terhan" class="doctor-photo">
+                <div class="doctor-info">
+                    <div class="doctor-name">Dr Naresh Terhan</div>
+                    <span class="doctor-specialty">Dokter Gigi</span>
+                    <span class="specialty-tag">Dentist</span>
+                    <div class="doctor-time">
+                        <i class="far fa-clock"></i> 14:00 - 20:00
+                    </div>
+                    <a href="#" class="book-btn">Book Appointment</a>
+                </div>
+            </div>
+            
+            <!-- Doctor 6 -->
+            <div class="doctor-card">
+                <img src="https://randomuser.me/api/portraits/men/29.jpg" alt="Dr Vinod Raina" class="doctor-photo">
+                <div class="doctor-info">
+                    <div class="doctor-name">Dr Vinod Raina</div>
+                    <span class="doctor-specialty">Dokter Gigi</span>
+                    <span class="specialty-tag">Dentist</span>
+                    <div class="doctor-time">
+                        <i class="far fa-clock"></i> 09:00 - 14:00
+                    </div>
+                    <a href="#" class="book-btn">Book Appointment</a>
+                </div>
+            </div>
+            
+            <!-- Doctor 7 -->
+            <div class="doctor-card">
+                <img src="https://randomuser.me/api/portraits/men/36.jpg" alt="Dr Arun Soroha" class="doctor-photo">
+                <div class="doctor-info">
+                    <div class="doctor-name">Dr Arun Soroha</div>
+                    <span class="doctor-specialty">Dokter Umum</span>
+                    <span class="specialty-tag">General Practitioner</span>
+                    <div class="doctor-time">
+                        <i class="far fa-clock"></i> 14:00 - 20:00
+                    </div>
+                    <a href="#" class="book-btn">Book Appointment</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple search functionality
+        document.querySelector('.search-box').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const doctorCards = document.querySelectorAll('.doctor-card');
+            
+            doctorCards.forEach(card => {
+                const name = card.querySelector('.doctor-name').textContent.toLowerCase();
+                const specialty = card.querySelector('.doctor-specialty').textContent.toLowerCase();
+                
+                if (name.includes(searchTerm) || specialty.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

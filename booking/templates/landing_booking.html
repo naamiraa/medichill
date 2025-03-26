@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Medi Chill</title>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                line-height: 1.6;
+                color: #333;
+                max-width: 80%;
+                margin: 0 auto;
+                padding: 20px;
+            }
+            
+            h1 {
+                color: #2c3e50;
+                margin-top: 30px;
+                margin-bottom: 5px;
+            }
+            
+            h2 {
+                color: #3498db;
+                border-bottom: 2px solid #ecf0f1;
+                padding-bottom: 5px;
+                margin-top: 30px;
+            }
+            
+            .doctor-title {
+                color: #7f8c8d;
+                font-weight: normal;
+                margin-top: 0;
+            }
+            
+            .divider {
+                border: 0;
+                height: 1px;
+                background: #ecf0f1;
+                margin: 10px 0;
+            }
+            
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 20px 0;
+            }
+            
+            th, td {
+                padding: 12px;
+                text-align: center;
+                border: 1px solid #ecf0f1;
+            }
+            
+            th {
+                background-color: #f8f9fa;
+                font-weight: 600;
+            }
+            .date-slot {
+                display: inline-flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 10px;
+                margin: 0 5px;
+                border: 1px solid #F5F5F5;
+                border-radius: 8px;
+                width: 50px;
+                text-align: center;
+                cursor: pointer;
+            }
+            
+            .date-slot:hover {
+                background-color: #f5f5f5;
+            }
+
+            .date-number {
+                font-weight: bold;
+                font-size: 18px;
+            }
+            
+            .day-name {
+                font-size: 12px;
+                color: #666;
+                margin-top: 5px;
+            }
+
+            .time-slot {
+                display: inline-block;
+                padding: 10px 15px;
+                margin: 5px;
+                background-color: #F5F5F5;
+                border-radius: 5px;
+                cursor: pointer;
+                transition: background-color 0.3s;
+            }
+            
+            .time-slot:hover {
+                background-color: #d0e3f1;
+            }
+            
+            /* Simple white navbar */
+            .navbar {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: white;
+                padding: 15px;
+                box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+                display: flex;
+                justify-content: space-around;
+            }
+            
+            .nav-item {
+                text-align: center;
+                color: #3498db;
+                text-decoration: none;
+            }
+        </style>
+    </head>
+    <body>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: 50px;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+              <img src="https://via.placeholder.com/60" 
+                   style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #3498db;">
+              <div>
+                <h1 style="margin: 0; color: #2c3e50;">Dr. Sandeep Vaishya</h1>
+                <p style="margin: 0; color: #7f8c8d;">Dokter Mata</p>
+              </div>
+            </div>
+            <button style="background-color: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Book</button>
+          </div>
+        
+        <hr class="divider">
+        
+        <h2>Profil Dokter</h2>
+        <p>Lorem ipsum dolor sit amet consectetur. Pretium magna enim odio elementum pulvinar in bibendum. Tincidunt mattis congue tellus scelerisque faucibus tincidunt vulputate urna nullam. Nibh pellentesque in hendrerit sapien vulputate nascetur urna. Sapien nume nisi nisi consequat semper et ut. Tincidunt nec id sodales scelerisque odio aliquet cras nisl sagittis. Nisi id nisi sit nec malesuada malesuada et cursus. Fusce eget amet et at tellus auctor quis urna dul. Neque suspendisse sit vestibulum augue. Ac rhoncus egestas et vulputate turpis sed. Purus elit scelerisque nam nunc morbi. Vel quis quis nulla sed felis ac amet vel.</p>
+        
+        <hr class="divider">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2>Choose Date</h2>
+                    <div>
+                        <span class="date-slot">
+                            <span class="date-number">9</span>
+                            <span class="day-name">Mon</span>
+                          </span>
+                          <span class="date-slot">
+                            <span class="date-number">10</span>
+                            <span class="day-name">Tue</span>
+                          </span>
+                          <span class="date-slot">
+                            <span class="date-number">11</span>
+                            <span class="day-name">Wed</span>
+                          </span>
+                          <span class="date-slot">
+                            <span class="date-number">12</span>
+                            <span class="day-name">Thu</span>
+                          </span>
+                    </div>
+                </div>
+            <div>
+                <h2>Choose Time Slot</h2>
+                <div>
+                    <span class="time-slot">9:00 am</span>
+                    <span class="time-slot">9:30 am</span>
+                    <span class="time-slot">10:00 am</span>
+                    <span class="time-slot">12:00 am</span>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>
