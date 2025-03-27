@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Registration{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <h2 class="text-center mb-4">Patient Registration</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Basic Information -->
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label for="id_username">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <small class="text-danger">{{ form.username.errors }}</small>
+                {% endif %}
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="id_email">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <small class="text-danger">{{ form.email.errors }}</small>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_full_name">Full Name</label>
+            {{ form.full_name }}
+        </div>
+        
+        <!-- Password Fields -->
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label for="id_password1">Password</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                    <small class="text-danger">{{ form.password1.errors }}</small>
+                {% endif %}
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="id_password2">Confirm Password</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                    <small class="text-danger">{{ form.password2.errors }}</small>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Personal Details -->
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <label for="id_gender">Gender</label>
+                {{ form.gender }}
+            </div>
+            <div class="col-md-4 form-group">
+                <label for="id_age">Age</label>
+                {{ form.age }}
+            </div>
+            <div class="col-md-4 form-group">
+                <label for="id_phone_number">Phone Number</label>
+                {{ form.phone_number }}
+            </div>
+        </div>
+        
+        <!-- Optional Fields -->
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <label for="id_height">Height (cm)</label>
+                {{ form.height }}
+            </div>
+            <div class="col-md-4 form-group">
+                <label for="id_weight">Weight (kg)</label>
+                {{ form.weight }}
+            </div>
+            <div class="col-md-4 form-group">
+                <label for="id_nick_name">Nickname</label>
+                {{ form.nick_name }}
+            </div>
+        </div>
+        
+        <!-- Medical Information -->
+        <div class="form-group">
+            <label for="id_medical_info">Medical Information</label>
+            {{ form.medical_info }}
+            <small class="text-muted">Any allergies, current medications, or important health notes</small>
+        </div>
+        
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary w-100 mt-3">Register</button>
+        
+        <!-- Error Messages -->
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger mt-3">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </form>
+    
+    <p class="text-center mt-3">Already have an account? <a href="{% url 'patient_login' %}">Login here</a></p>
+</div>
+
+<style>
+    .auth-container {
+        max-width: 800px; /* Slightly wider to accommodate more fields */
+    }
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    .form-control, .form-select {
+        border-radius: 5px;
+        padding: 10px;
+    }
+    .text-danger {
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
