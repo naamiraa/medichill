@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Registration{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <h2 class="text-center mb-4">Doctor Registration</h2>
+    <form method="post">
+        {% csrf_token %}
+        
+        <!-- Basic Information -->
+        <div class="row mb-3">
+            <div class="col-md-6 form-group">
+                <label for="id_username">Username*</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="text-danger small">{{ form.username.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="id_email">Email*</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="text-danger small">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="form-group mb-3">
+            <label for="id_full_name">Full Name*</label>
+            {{ form.full_name }}
+        </div>
+        
+        <!-- Password Fields -->
+        <div class="row mb-3">
+            <div class="col-md-6 form-group">
+                <label for="id_password1">Password*</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                    <div class="text-danger small">{{ form.password1.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="id_password2">Confirm Password*</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                    <div class="text-danger small">{{ form.password2.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Professional Information -->
+        <div class="row mb-3">
+            <div class="col-md-6 form-group">
+                <label for="id_medical_license">Medical License*</label>
+                {{ form.medical_license }}
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="id_specialty">Specialty*</label>
+                {{ form.specialty }}
+            </div>
+        </div>
+        
+        <div class="form-group mb-3">
+            <label for="id_age">Age*</label>
+            {{ form.age }}
+        </div>
+        
+        <!-- Practice Hours -->
+        <div class="row mb-3">
+            <div class="col-md-6 form-group">
+                <label for="id_default_start_time">Start Time*</label>
+                {{ form.default_start_time }}
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="id_default_end_time">End Time*</label>
+                {{ form.default_end_time }}
+            </div>
+        </div>
+        
+        <!-- Practice Days -->
+        <div class="form-group mb-4">
+            <label>Practice Days*</label>
+            <div class="practice-days-container bg-light p-3 rounded">
+                {% for checkbox in form.practice_days %}
+                <div class="form-check">
+                    {{ checkbox }}
+                </div>
+                {% endfor %}
+            </div>
+            {% if form.practice_days.errors %}
+                <div class="text-danger small">{{ form.practice_days.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary w-100 py-2">Register</button>
+        
+        <!-- Form Errors -->
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger mt-3">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </form>
+    
+    <p class="text-center mt-3">Already have an account? <a href="{% url 'doctor_login' %}">Login here</a></p>
+</div>
+
+<style>
+    .auth-container {
+        max-width: 700px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+    label {
+        font-weight: 500;
+        margin-bottom: 0.3rem;
+        display: block;
+    }
+    .practice-days-container {
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    .form-check {
+        padding: 0.3rem 0;
+    }
+    .form-check-label {
+        margin-left: 0.5rem;
+    }
+</style>
+{% endblock %}

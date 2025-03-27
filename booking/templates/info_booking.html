@@ -1,0 +1,442 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medi Chill - Doctor Booking</title>
+    <style>
+        /* Your original styles - completely unchanged */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width:100%;
+            margin: 0 auto;
+            padding: 0px;
+
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-top: 0px;
+            margin-bottom: 5px;
+        }
+        
+        h2 {
+            color: #3498db;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+        
+        .doctor-title {
+            color: #7f8c8d;
+            font-weight: normal;
+            margin-top: 0;
+        }
+        
+        .divider {
+            border: 0;
+            height: 1px;
+            background: #ecf0f1;
+            margin: 10px 0;
+        }
+        
+        .time-slot {
+            display: inline-block;
+            padding: 10px 15px;
+            margin: 5px;
+            background-color: #F5F5F5;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 80px;
+            text-align: center;
+        }
+        
+        .time-slot:hover:not(.booked) {
+            background-color: #d0e3f1;
+        }
+        
+        .time-slot.booked {
+            background-color: #ffdddd;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .time-slot.selected {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .calendar-input {
+            padding: 10px;
+            border: 1px solid #ecf0f1;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 14px;
+            width: 200px;
+        }
+        
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .popup {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            width: 400px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            background: white;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .success-title {
+            color: #10217D;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .doctor-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .doctor-photo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #3498db;
+        }
+        
+        .doctor-details {
+            flex: 1;
+        }
+        
+        .doctor-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0;
+            color: #2c3e50;
+        }
+        
+        .specialty {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin: 0;
+        }
+        
+        .appointment-details {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .appointment-date {
+            font-weight: bold;
+            font-size: 16px;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .appointment-time {
+            font-size: 15px;
+            color: #555;
+        }
+        
+        .ticket-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        
+        .ticket-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .ticket-number {
+            font-size: 16px;
+            font-weight: bold;
+            color: #10217D;
+            letter-spacing: 1px;
+        }
+        
+        .close-btn {
+            align-self: flex-end;
+            padding: 8px 20px;
+            background: #10217D;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .close-btn:hover {
+            background: #0a1552;
+        }
+
+        /* New schedule styles that match your design */
+        .schedule-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .schedule-item {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            min-width: 120px;
+        }
+        
+        .schedule-day {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .schedule-time {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <form id="bookingForm" method="POST" action="{% url 'create_book' pk=dokter.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="dokter_id" value="{{ dokter.id }}">
+        <input type="hidden" id="selectedDate" name="tanggal">
+        <input type="hidden" id="selectedTime" name="jam">
+    </form>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: 10px;">
+        <div style="display: flex; align-items: center; gap: 15px;">
+          <img src="{% if dokter.user.gambar %}{{ dokter.user.gambar.url }}{% else %}{% static 'images/default-doctor.jpg' %}{% endif %}" 
+               alt="Dr. {{ nama_dokter }}"
+               style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #3498db;">
+          <div>
+            <h1 style="margin: 0; color: #2c3e50;">dr. {{ nama_dokter }}</h1>
+            <p style="margin: 0; color: #7f8c8d;">{{ spesialisasi }}</p>
+          </div>
+        </div>
+        <button onclick="submitBooking()" style="background-color: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Book</button>
+    </div>
+    
+    
+    <h2>Doctor Profile</h2>
+    <p>Medical Practice License: {{ medical_practice_license }}</p>
+    <div class="schedule-container">
+        {% for day in dokter.practice_days %}
+        <div class="schedule-item">
+            <span class="schedule-day">{{ day }}</span>
+            <span class="schedule-time">
+                {% if dokter.start_time and dokter.end_time %}
+                    {{ dokter.start_time|time:"H:i" }} - {{ dokter.end_time|time:"H:i" }}
+                {% else %}
+                    Schedule not available
+                {% endif %}
+            </span>
+        </div>
+        {% empty %}
+        <div class="schedule-item">
+            <span>Schedule not available</span>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20%;">
+        <div>
+            <h2>Choose Date</h2>
+            <input type="date" class="calendar-input" id="bookingDate" value="{{ default_date }}" onchange="handleDateChange()">
+        </div>
+        <div>
+            <h2>Choose Time Slot</h2>
+            <div class="time-slots-container">
+                {% for slot in available_time_slots %}
+                    <span class="time-slot {% if slot in booked_time_slots %}booked{% endif %}" 
+                          onclick="selectTimeSlot('{{ slot }}', this)"
+                          {% if slot in booked_time_slots %}title="Already booked"{% endif %}>
+                        {{ slot }}
+                    </span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Popup HTML -->
+    <div id="bookingPopup" class="popup-overlay">
+        <div class="popup">
+            <div class="success-title">Booking Success!</div>
+            
+            <div class="doctor-info">
+                <img src="{% if dokter.user.gambar %}{{ dokter.user.gambar.url }}{% else %}https://leman-clinic.ch/wp-content/uploads/2018/11/02.jpg{% endif %}" 
+                    alt="Dr. {{ nama_dokter }}"
+                    style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #3498db;">
+                <div class="doctor-details">
+                    <div class="doctor-name">Dr. {{ nama_dokter }}</div>
+                    <div class="specialty">{{ spesialisasi }}</div>
+                </div>
+            </div>
+            
+            <div class="appointment-details">
+                <div class="appointment-date" id="popupDate"></div>
+                <div class="appointment-time" id="popupTime"></div>
+            </div>
+            
+            <div class="ticket-section">
+                <div class="ticket-label">Booking Reference</div>
+                <div class="ticket-number" id="ticketNumber"></div>
+            </div>
+            
+            <button onclick="closePopup()" class="close-btn">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        let selectedTime = '';
+        let selectedDate = '{{ default_date }}';
+
+        // Initialize form with default date
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('selectedDate').value = selectedDate;
+        });
+
+        function handleDateChange() {
+            // Update selected date
+            selectedDate = document.getElementById('bookingDate').value;
+            document.getElementById('selectedDate').value = selectedDate;
+            
+            // Reset time selection
+            resetTimeSelection();
+        }
+
+        function resetTimeSelection() {
+            // Remove selection from all time slots
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+            
+            // Clear the selected time
+            selectedTime = '';
+            document.getElementById('selectedTime').value = '';
+            document.getElementById('popupTime').textContent = 'Select a time';
+        }
+
+        function selectTimeSlot(time, element) {
+            if (element.classList.contains('booked')) {
+                return;
+            }
+            
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            selectedTime = time.split(' - ')[0]; // Get just the start time
+            document.getElementById('selectedTime').value = selectedTime;
+            document.getElementById('popupTime').textContent = time;
+        }
+        
+        async function submitBooking() {
+            const dateInput = document.getElementById('bookingDate');
+            selectedDate = dateInput.value;
+            
+            if (!selectedDate) {
+                alert('Please select a date first');
+                return;
+            }
+            
+            if (!selectedTime) {
+                alert('Please select a time slot first');
+                return;
+            }
+
+            try {
+                const form = document.getElementById('bookingForm');
+                const formData = new FormData(form);
+                
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccessPopup(data);
+                } else {
+                    alert(data.message || 'Booking failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred during booking');
+            }
+        }
+
+        function showSuccessPopup(data) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const formattedDate = new Date(selectedDate).toLocaleDateString('en-US', options);
+            
+            document.getElementById('popupDate').textContent = formattedDate;
+            document.getElementById('ticketNumber').textContent = data.nomor_antrian;
+            document.getElementById('bookingPopup').style.display = 'flex';
+        }
+        
+        function closePopup() {
+            document.getElementById('bookingPopup').style.display = 'none';
+            window.location.reload();
+        }
+        
+        document.getElementById('bookingPopup').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePopup();
+            }
+        });
+    </script>
+</body>
+</html>
+{% endblock %}
