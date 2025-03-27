@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CariDokter</title>
+    <style>
+        /* Your original CSS remains completely unchanged */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            padding: 0px;
+            margin-top: 0px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #2a7fba;
+            margin-bottom: 15px;
+        }
+        
+        .search-box {
+            width: 60%;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            margin: 0 auto 20px;
+            display: block;
+        }
+        
+        .search-box:focus {
+            border-color: #2a7fba;
+        }
+        
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            height: 300;
+            gap: 20px;
+        }
+        
+        .doctor-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .doctor-photo-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .doctor-photo {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #2a7fba;
+        }
+        
+        .doctor-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .doctor-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+        
+        .doctor-specialty {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .schedule-container {
+            margin: 10px 0;
+        }
+        
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            padding: 3px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .schedule-day {
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .schedule-time {
+            color: #2a7fba;
+        }
+        
+        .book-btn {
+            display: block;
+            width: 100%;
+            background-color: #2a7fba;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+            text-decoration: none;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+        
+        .book-btn:hover {
+            background-color: #1e6da7;
+        }
+        
+        @media (max-width: 768px) {
+            .doctor-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-box {
+                width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <input type="text" class="search-box" placeholder="Cari dokter atau spesialis...">
+        </header>
+        
+        <div class="doctor-grid">
+            {% for doctor in doctors %}
+            <div class="doctor-card">
+                <div class="doctor-photo-container">
+                    <img src="{% if doctor.user.gambar %}{{ doctor.user.gambar.url }}{% else %}https://leman-clinic.ch/wp-content/uploads/2018/11/02.jpg{% endif %}" 
+                         alt="{{ doctor.user.full_name }}" class="doctor-photo">
+                </div>
+                <div class="doctor-info">
+                    <div class="doctor-name">dr. {{ doctor.user.full_name }}</div>
+                    <span class="doctor-specialty">{{ doctor.speciality }}</span>
+                    
+                    <div class="schedule-container">
+                        {% for day in doctor.practice_days %}
+                        <div class="schedule-item">
+                            <span class="schedule-day">{{ day }}</span>
+                            <span class="schedule-time">
+                                {% if doctor.start_time and doctor.end_time %}
+                                    {{ doctor.start_time|time:"H:i" }} - {{ doctor.end_time|time:"H:i" }}
+                                {% else %}
+                                    Jadwal belum tersedia
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% empty %}
+                        <div class="schedule-item">
+                            <span>Jadwal belum tersedia</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <a href="{% url 'info_book' doctor.pk %}" class="book-btn">Book</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Search functionality
+        document.querySelector('.search-box').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const doctorCards = document.querySelectorAll('.doctor-card');
+            
+            doctorCards.forEach(card => {
+                const name = card.querySelector('.doctor-name').textContent.toLowerCase();
+                const specialty = card.querySelector('.doctor-specialty').textContent.toLowerCase();
+                
+                if (name.includes(searchTerm) || specialty.includes(searchTerm)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

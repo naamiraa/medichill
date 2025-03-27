@@ -1,0 +1,7 @@
+{% for slot in available_time_slots %}
+    <span class="time-slot {% if slot in booked_time_slots %}booked{% endif %}" 
+          onclick="selectTimeSlot('{{ slot }}', this)"
+          {% if slot in booked_time_slots %}title="Already booked"{% endif %}>
+        {{ slot }}
+    </span>
+{% endfor %}

@@ -1,31 +1,28 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
+{% load static %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transaction History</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
+{% block title %}Transaction History{% endblock %}
+
+{% block content %}
 
 <body class="bg-[#FFFFFF] p-6">
     <div class="max-w-2xl mx-auto space-y-4">
-        {% if reservasi_list %}
-        {% for reservasi in reservasi_list %}
+        {% if booking_list %}
+        {% for booking in booking_list %}
         <div class="bg-[#DDF2F4] shadow-lg rounded-lg p-4 flex items-center justify-between">
             <div class="flex items-center space-x-4">
-                <img src="{{ reservasi.id_dokter.foto_profile }}" alt="Doctor Profile" class="w-12 h-12 rounded-full">
+                <img src="{{ booking.dokter.user.gambar }}" alt="Doctor Profile" class="w-12 h-12 rounded-full">
                 <div>
-                    <h2 class="text-lg font-semibold">{{ reservasi.id_dokter.nama }}</h2>
-                    <p class="text-gray-500 text-sm">{{ reservasi.waktu }}</p>
-                    <a href="{% url 'dashboard_pasien:detail' reservasi.id_reservasi %}"
+                    <h2 class="text-lg font-semibold">dr. {{ booking.dokter.user.full_name }}</h2>
+                    <p class="text-gray-500 text-sm">{{ booking.tanggal }} | {{ booking.jam }}</p>
+                    <a href="{% url 'dashboard_pasien:detail' booking.id %}"
                         class="text-blue-500 text-sm hover:underline">
                         See Details
                     </a>
                 </div>
             </div>
             <div class="flex space-x-2">
-                {% if reservasi.status %}
+                {% if booking.status == 'Menunggu' %}
                 <button class="bg-[#10217D] text-white px-3 py-1 rounded-lg text-sm hover:bg-[#4153D5]">Chat</button>
                 {% else %}
                 <button class="bg-[#B70000] text-white px-3 py-1 rounded-lg text-sm cursor-not-allowed"
@@ -35,12 +32,12 @@
         </div>
         {% endfor %}
         {% else %}
-        <div class="flex flex-col items-center justify-center text-center">
-            <img src="/image/no_reservation.jpg" alt="No Reservations" class="w-24 h-24 mb-2">
-            <p class="text-gray-500 text-lg">You have no reservations.</p>
+        <div class="flex flex-col items-center justify-center text-center mt-20">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvK8GywCXpC2xTnMOMnWXYmU_K90IAg0kRyg&s"
+                alt="No Reservations" class="w-48 h-48 mb-2">
+            <p class="text-gray-400 text-lg">You have no transaction history</p>
         </div>
         {% endif %}
     </div>
 </body>
-
-</html>
+{% endblock %}
