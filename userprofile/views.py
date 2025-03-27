@@ -68,7 +68,7 @@ def profile_view(request):
 @login_required
 def edit_patient_profile(request):
     """View untuk mengedit profil pasien"""
-    patient_profile, created = PatientProfile.objects.get_or_create(user=request.user)  # Pastikan profil pasien ada
+    patient_profile, created = PatientProfile.objects.get_or_create(user=request.user) 
 
     if request.method == 'POST':
         user_form = UserUpdateForm(request.POST, instance=request.user)
@@ -77,7 +77,7 @@ def edit_patient_profile(request):
         if user_form.is_valid() and profile_form.is_valid():
             user_form.save()
             profile_form.save()
-            return redirect('profile')  # Redirect ke halaman profile setelah edit sukses
+            return redirect('profile') 
     else:
         user_form = UserUpdateForm(instance=request.user)
         profile_form = PatientProfileForm(instance=patient_profile)

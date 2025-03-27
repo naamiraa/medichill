@@ -4,10 +4,10 @@
 {% block title %}Doctor Profile{% endblock %}
 
 {% block content %}
-<div class="p-10 max-w-4xl mx-auto">
+<div class="p-4 max-w-4xl mx-auto">
     <div class="flex items-center justify-between">
         <div class="flex items-center gap-4">
-            <img src="{% static 'images/default-profile.png' %}" class="rounded-full" alt="Doctor Photo">
+            <img src="{{ user.gambar }}" alt="Profile Picture" class="w-32 h-32 rounded-full object-cover" alt="Doctor Photo">
             <div>
                 <h2 class="text-xl font-semibold">{{ user.full_name }}</h2>
                 <p class="text-gray-500">{{ user.email }}</p>
@@ -37,12 +37,12 @@
         </div>
         <div>
             <label class="font-semibold">Practice Days</label>
-            <input type="text" value="{{ profile.practice_days }}" class="w-full border p-3 rounded-lg bg-gray-100" readonly>
+            <input type="text" value="{{ profile.get_formatted_practice_days }}" class="w-full border p-3 rounded-lg bg-gray-100" readonly>
         </div>
         <div>
             <label class="font-semibold">Practice Hours</label>
-            <input type="text" value="{{ profile.practice_hours }}" class="w-full border p-3 rounded-lg bg-gray-100" readonly>
-        </div>
+            <input type="text" value="{{ profile.get_formatted_practice_hours }}" class="w-full border p-3 rounded-lg bg-gray-100" readonly>
+        </div>        
     </div>
     
     <h3 class="mt-8 font-semibold">Contact Information</h3>

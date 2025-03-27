@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Success</title>
+    <style>
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .popup {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            width: 350px;
+            height: 150px;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            background: #BAE1E5;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .doctor-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-align: left;
+        }
+        .specialty {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+        .appointment {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: left;
+        }
+        .date {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .time {
+            font-size: 14px;
+            color: #333;
+        }
+        .ticket-info {
+            position: absolute;
+            right: 25px;
+            top: 25px;
+            text-align: right;
+        }
+        .ticket {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #777;
+        }
+        .ticket-number {
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-top: 3px;
+        }
+        .close-btn {
+            position: absolute;
+            bottom: 15px;
+            right: 25px;
+            padding: 5px 10px;
+            background: #10217D;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .success-title {
+            position: absolute;
+            top: 10px;
+            right: 25px;
+            font-size: 16px;
+            color: #10217D;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Tombol Trigger (contoh) -->
+    <button onclick="showBookingPopup()">Test Booking Popup</button>
+
+    <!-- Popup HTML -->
+    <div id="bookingPopup" class="popup-overlay">
+        <div class="popup">
+            <div class="success-title">Booking Success!</div>
+            
+            <div class="doctor-name">Dr. Sandeep Vaishya</div>
+            <div class="specialty">Dokter Mata</div>
+            
+            <div class="appointment">
+                <div class="date">Monday Oct 27, 2022</div>
+                <div class="time">9:00 - 9:30 am</div>
+            </div>
+            
+            <div class="ticket-info">
+                <div class="ticket">Ticket number</div>
+                <div class="ticket-number">XXX-XXX-XXX</div>
+            </div>
+            
+            <button onclick="closePopup()" class="close-btn">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Fungsi untuk menampilkan popup
+        function showBookingPopup() {
+            document.getElementById('bookingPopup').style.display = 'flex';
+            
+            // Generate random ticket number
+            const ticketNumber = 'TKT-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+            document.querySelector('.ticket-number').textContent = ticketNumber;
+        }
+        
+        // Fungsi untuk menutup popup
+        function closePopup() {
+            document.getElementById('bookingPopup').style.display = 'none';
+        }
+        
+        // Tutup popup ketika klik di luar area popup
+        document.getElementById('bookingPopup').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePopup();
+            }
+        });
+    </script>
+</body>
+</html>
