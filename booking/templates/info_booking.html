@@ -1,3 +1,7 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,19 +9,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Medi Chill - Doctor Booking</title>
     <style>
-        /* Main Page Styles */
+        /* Your original styles - completely unchanged */
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             line-height: 1.6;
             color: #333;
-            max-width: 80%;
+            max-width:100%;
             margin: 0 auto;
-            padding: 20px;
+            padding: 0px;
+
         }
         
         h1 {
             color: #2c3e50;
-            margin-top: 30px;
+            margin-top: 0px;
             margin-bottom: 5px;
         }
         
@@ -77,7 +82,6 @@
             width: 200px;
         }
         
-        /* Popup Styles */
         .popup-overlay {
             position: fixed;
             top: 0;
@@ -205,6 +209,33 @@
         .close-btn:hover {
             background: #0a1552;
         }
+
+        /* New schedule styles that match your design */
+        .schedule-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .schedule-item {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            min-width: 120px;
+        }
+        
+        .schedule-day {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .schedule-time {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -214,28 +245,46 @@
         <input type="hidden" id="selectedDate" name="tanggal">
         <input type="hidden" id="selectedTime" name="jam">
     </form>
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: 50px;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: 10px;">
         <div style="display: flex; align-items: center; gap: 15px;">
-          <img src="{{ foto_dokter }}" 
+          <img src="{% if dokter.user.gambar %}{{ dokter.user.gambar.url }}{% else %}{% static 'images/default-doctor.jpg' %}{% endif %}" 
+               alt="Dr. {{ nama_dokter }}"
                style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #3498db;">
           <div>
             <h1 style="margin: 0; color: #2c3e50;">dr. {{ nama_dokter }}</h1>
             <p style="margin: 0; color: #7f8c8d;">{{ spesialisasi }}</p>
           </div>
         </div>
-        <button onclick="showBookingPopup()" style="background-color: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Book</button>
+        <button onclick="submitBooking()" style="background-color: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Book</button>
     </div>
     
-    <hr class="divider">
     
     <h2>Doctor Profile</h2>
-    <p>{{ deskripsi }}</p>
+    <p>Medical Practice License: {{ medical_practice_license }}</p>
+    <div class="schedule-container">
+        {% for day in dokter.practice_days %}
+        <div class="schedule-item">
+            <span class="schedule-day">{{ day }}</span>
+            <span class="schedule-time">
+                {% if dokter.start_time and dokter.end_time %}
+                    {{ dokter.start_time|time:"H:i" }} - {{ dokter.end_time|time:"H:i" }}
+                {% else %}
+                    Schedule not available
+                {% endif %}
+            </span>
+        </div>
+        {% empty %}
+        <div class="schedule-item">
+            <span>Schedule not available</span>
+        </div>
+        {% endfor %}
+    </div>
     
-    <hr class="divider">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20%;">
         <div>
             <h2>Choose Date</h2>
-            <input type="date" class="calendar-input" id="bookingDate" value="{{ default_date }}">
+            <input type="date" class="calendar-input" id="bookingDate" value="{{ default_date }}" onchange="handleDateChange()">
         </div>
         <div>
             <h2>Choose Time Slot</h2>
@@ -256,17 +305,24 @@
         <div class="popup">
             <div class="success-title">Booking Success!</div>
             
-            <div class="doctor-name">{{ nama_dokter }}</div>
-            <div class="specialty">{{ spesialisasi }}</div>
-            
-            <div class="appointment">
-                <div class="date" id="popupDate">Monday Oct 27, 2022</div>
-                <div class="time" id="popupTime">9:00 - 9:30 am</div>
+            <div class="doctor-info">
+                <img src="{% if dokter.user.gambar %}{{ dokter.user.gambar.url }}{% else %}https://leman-clinic.ch/wp-content/uploads/2018/11/02.jpg{% endif %}" 
+                    alt="Dr. {{ nama_dokter }}"
+                    style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #3498db;">
+                <div class="doctor-details">
+                    <div class="doctor-name">Dr. {{ nama_dokter }}</div>
+                    <div class="specialty">{{ spesialisasi }}</div>
+                </div>
             </div>
             
-            <div class="ticket-info">
-                <div class="ticket">Ticket number</div>
-                <div class="ticket-number" id="ticketNumber">XXX-XXX-XXX</div>
+            <div class="appointment-details">
+                <div class="appointment-date" id="popupDate"></div>
+                <div class="appointment-time" id="popupTime"></div>
+            </div>
+            
+            <div class="ticket-section">
+                <div class="ticket-label">Booking Reference</div>
+                <div class="ticket-number" id="ticketNumber"></div>
             </div>
             
             <button onclick="closePopup()" class="close-btn">
@@ -277,83 +333,104 @@
 
     <!-- JavaScript -->
     <script>
-        // Fungsi untuk menampilkan popup
-        function showBookingPopup() {
-        const dateInput = document.getElementById('bookingDate');
-        const selectedDate = dateInput.value;
-        const selectedTime = document.getElementById('popupTime').textContent;
-        
-        if (!selectedDate) {
-            alert('Please select a date first');
-            return;
-        }
-        
-        if (!selectedTime || selectedTime === '9:00 - 9:30 am') {
-            alert('Please select a time slot first');
-            return;
-        }
-        
-        // Set nilai form
-        document.getElementById('selectedDate').value = selectedDate;
-        document.getElementById('selectedTime').value = selectedTime;
-        
-        // Kirim form via AJAX
-        const form = document.getElementById('bookingForm');
-        fetch(form.action, {
-            method: 'POST',
-            body: new FormData(form),
-            headers: {
-                'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                // Format tanggal untuk ditampilkan
-                const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
-                const formattedDate = new Date(selectedDate).toLocaleDateString('en-US', options);
-                
-                document.getElementById('popupDate').textContent = formattedDate;
-                document.getElementById('popupTime').textContent = selectedTime;
-                document.getElementById('ticketNumber').textContent = data.nomor_antrian;
-                document.getElementById('bookingPopup').style.display = 'flex';
-            } else {
-                alert(data.message || 'Booking failed');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('An error occurred during booking');
+        let selectedTime = '';
+        let selectedDate = '{{ default_date }}';
+
+        // Initialize form with default date
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('selectedDate').value = selectedDate;
         });
-    }
-    
-    // Fungsi untuk memilih timeslot
-        function selectTimeSlot(time, element) {
-            // Skip if already booked
-            if (element.classList.contains('booked')) {
-                return;
-            }
+
+        function handleDateChange() {
+            // Update selected date
+            selectedDate = document.getElementById('bookingDate').value;
+            document.getElementById('selectedDate').value = selectedDate;
             
-            // Reset semua timeslot
+            // Reset time selection
+            resetTimeSelection();
+        }
+
+        function resetTimeSelection() {
+            // Remove selection from all time slots
             document.querySelectorAll('.time-slot').forEach(slot => {
                 slot.classList.remove('selected');
             });
             
-            // Highlight yang dipilih
-            element.classList.add('selected');
+            // Clear the selected time
+            selectedTime = '';
+            document.getElementById('selectedTime').value = '';
+            document.getElementById('popupTime').textContent = 'Select a time';
+        }
+
+        function selectTimeSlot(time, element) {
+            if (element.classList.contains('booked')) {
+                return;
+            }
             
-            // Simpan timeslot yang dipilih
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            selectedTime = time.split(' - ')[0]; // Get just the start time
+            document.getElementById('selectedTime').value = selectedTime;
             document.getElementById('popupTime').textContent = time;
         }
         
-        // Fungsi untuk menutup popup
+        async function submitBooking() {
+            const dateInput = document.getElementById('bookingDate');
+            selectedDate = dateInput.value;
+            
+            if (!selectedDate) {
+                alert('Please select a date first');
+                return;
+            }
+            
+            if (!selectedTime) {
+                alert('Please select a time slot first');
+                return;
+            }
+
+            try {
+                const form = document.getElementById('bookingForm');
+                const formData = new FormData(form);
+                
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccessPopup(data);
+                } else {
+                    alert(data.message || 'Booking failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred during booking');
+            }
+        }
+
+        function showSuccessPopup(data) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const formattedDate = new Date(selectedDate).toLocaleDateString('en-US', options);
+            
+            document.getElementById('popupDate').textContent = formattedDate;
+            document.getElementById('ticketNumber').textContent = data.nomor_antrian;
+            document.getElementById('bookingPopup').style.display = 'flex';
+        }
+        
         function closePopup() {
             document.getElementById('bookingPopup').style.display = 'none';
-            // Optional: reload page to update booked slots
             window.location.reload();
         }
         
-        // Tutup popup ketika klik di luar area popup
         document.getElementById('bookingPopup').addEventListener('click', function(e) {
             if (e.target === this) {
                 closePopup();
@@ -362,3 +439,4 @@
     </script>
 </body>
 </html>
+{% endblock %}

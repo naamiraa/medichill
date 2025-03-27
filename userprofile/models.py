@@ -20,7 +20,7 @@ class CustomUser(AbstractUser):
         message="Nama hanya boleh mengandung huruf, tanda petik ('), dan titik(.)."
     )
     full_name = models.CharField(max_length=255, blank=True, validators=[name_regex])
-    gambar = models.URLField(max_length=500, blank=True, null=True)
+    gambar = models.URLField(max_length=500, blank=True, null=True, default="https://i.ibb.co.com/czzv9rR/image.jpg")
     
 class DoctorProfile(models.Model):
     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE)

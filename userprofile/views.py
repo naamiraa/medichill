@@ -70,7 +70,7 @@ def login_view(request):
             
             if user is not None:
                 login(request, user)
-                return redirect('booking')  
+                return redirect('landing_booking')  
             else:
                 messages.error(request, 'Invalid email or password')
     else:
