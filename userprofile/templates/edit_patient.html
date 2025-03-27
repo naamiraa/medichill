@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="p-4 max-w-4xl mx-auto">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <img src="{{ user.gambar }}" alt="Profile Picture" class="w-32 h-32 rounded-full object-cover" alt="Patient Photo">
+            <div>
+                <h2 class="text-xl font-semibold">{{ user.full_name }}</h2>
+                <p class="text-gray-500">{{ user.email }}</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="text-xl font-semibold mt-6">Edit Profile</h2>
+    
+    <form method="POST" action="" class="space-y-6 mt-4">
+        {% csrf_token %}
+        
+        <div class="grid grid-cols-2 gap-6">
+            <div class="col-span-2">
+                <label class="font-semibold">Profile Picture URL</label>
+                <input type="url" name="gambar" value="{{ user.gambar }}" class="w-full border p-3 rounded-lg bg-gray-100">
+                {% if user_form.gambar.errors %}
+                    <p class="text-red-500 text-sm">{{ user_form.gambar.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="font-semibold">Full Name</label>
+                <input type="text" name="full_name" value="{{ user.full_name }}" class="w-full border p-3 rounded-lg bg-gray-100" required>
+                {% if user_form.full_name.errors %}
+                    <p class="text-red-500 text-sm">{{ user_form.full_name.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="font-semibold">Nick Name</label>
+                <input type="text" name="nickname" value="{{ profile.nickname }}" class="w-full border p-3 rounded-lg bg-gray-100">
+                {% if profile_form.nickname.errors %}
+                    <p class="text-red-500 text-sm">{{ profile_form.nickname.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="font-semibold">Gender</label>
+                <select name="gender" class="w-full border p-3 rounded-lg bg-gray-100">
+                    <option value="male" {% if profile.gender == 'male' %}selected{% endif %}>Laki-laki</option>
+                    <option value="female" {% if profile.gender == 'female' %}selected{% endif %}>Perempuan</option>
+                    <option value="other" {% if profile.gender == 'other' %}selected{% endif %}>Lainnya</option>
+                </select>
+                {% if profile_form.gender.errors %}
+                    <p class="text-red-500 text-sm">{{ profile_form.gender.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="font-semibold">Age</label>
+                <input type="number" name="age" value="{{ profile.age }}" class="w-full border p-3 rounded-lg bg-gray-100">
+                {% if profile_form.age.errors %}
+                    <p class="text-red-500 text-sm">{{ profile_form.age.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="font-semibold">Height</label>
+                <input type="number" name="height" value="{{ profile.height }}" class="w-full border p-3 rounded-lg bg-gray-100" step="0.1">
+                {% if profile_form.height.errors %}
+                    <p class="text-red-500 text-sm">{{ profile_form.height.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="font-semibold">Weight</label>
+                <input type="number" name="weight" value="{{ profile.weight }}" class="w-full border p-3 rounded-lg bg-gray-100" step="0.1">
+                {% if profile_form.weight.errors %}
+                    <p class="text-red-500 text-sm">{{ profile_form.weight.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <h3 class="mt-8 font-semibold">Contact Information</h3>
+        <div class="grid grid-cols-2 gap-6 mt-2">
+            <div>
+                <label class="font-light">Email</label>
+                <input type="email" name="email" value="{{ user.email }}" class="w-full border p-3 rounded-lg bg-gray-100">
+                {% if user_form.email.errors %}
+                    <p class="text-red-500 text-sm">{{ user_form.email.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="font-light">Phone Number</label>
+                <input type="text" name="phone_number" value="{{ user.phone_number }}" class="w-full border p-3 rounded-lg bg-gray-100">
+                {% if user_form.phone_number.errors %}
+                    <p class="text-red-500 text-sm">{{ user_form.phone_number.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-6 flex justify-start">
+            <button type="submit" class="bg-[#10217D] text-white px-6 py-2 rounded-lg">Save Changes</button>
+            <a href="{% url 'profile' %}" class="ml-4 text-gray-500">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

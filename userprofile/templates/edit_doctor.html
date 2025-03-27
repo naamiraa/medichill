@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Doctor Profile{% endblock %}
+
+{% block content %}
+<div class="p-4 max-w-4xl mx-auto">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <img src="{{ user.gambar }}" alt="Profile Picture" class="w-32 h-32 rounded-full object-cover" alt="Doctor Photo">
+            <div>
+                <h2 class="text-xl font-semibold">{{ user.full_name }}</h2>
+                <p class="text-gray-500">{{ user.email }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="mt-8 grid grid-cols-2 gap-6">
+            <div class="col-span-2">
+                <label class="font-semibold">Profile Picture URL</label>
+                <input type="url" name="gambar" value="{{ user.gambar }}" class="w-full border p-3 rounded-lg">
+                {% if user_form.gambar.errors %}
+                    <p class="text-red-500 text-sm">{{ user_form.gambar.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="font-semibold">Full Name</label>
+                <input type="text" name="full_name" value="{{ user.full_name }}" class="w-full border p-3 rounded-lg" required>
+                {% if user_form.full_name.errors %}
+                    <p class="text-red-500 text-sm">{{ user_form.full_name.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="font-semibold">Speciality</label>
+                <input type="text" name="speciality" value="{{ profile.speciality }}" class="w-full border p-3 rounded-lg" required>
+                {% if profile_form.speciality.errors %}
+                    <p class="text-red-500 text-sm">{{ profile_form.speciality.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="font-semibold">Medical License</label>
+                <input type="text" name="medical_practice_license" value="{{ profile.medical_practice_license }}" class="w-full border p-3 rounded-lg" required>
+                {% if profile_form.medical_practice_license.errors %}
+                    <p class="text-red-500 text-sm">{{ profile_form.medical_practice_license.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="font-semibold">Age</label>
+                <input type="number" name="age" value="{{ profile.age }}" class="w-full border p-3 rounded-lg" required>
+                {% if profile_form.age.errors %}
+                    <p class="text-red-500 text-sm">{{ profile_form.age.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <!-- <div>
+                <label class="font-semibold">Practice Days</label>
+                <input type="text" name="practice_days" value="{{ profile.practice_days }}" class="w-full border p-3 rounded-lg" required>
+                {% if profile_form.practice_days.errors %}
+                    <p class="text-red-500 text-sm">{{ profile_form.practice_days.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="font-semibold">Practice Hours</label>
+                <input type="text" name="practice_hours" value="{{ profile.practice_hours }}" class="w-full border p-3 rounded-lg" required>
+                {% if profile_form.practice_hours.errors %}
+                    <p class="text-red-500 text-sm">{{ profile_form.practice_hours.errors.0 }}</p>
+                {% endif %}
+            </div> -->
+            <!-- Practice Days -->
+            <div class="col-span-2">
+                <label class="font-semibold block mb-2">Practice Days</label>
+                <div class="grid grid-cols-4 gap-2">
+                    {% for day in profile_form.practice_days %}
+                        <div class="flex items-center">
+                            {{ day.tag }}
+                            <label for="{{ day.id_for_label }}" class="ml-2">{{ day.choice_label }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div>
+                <label class="font-semibold">Practice Start Time</label>
+                <input type="time" name="start_time" value="{{ profile.start_time|time:'H:i' }}" class="w-full border p-3 rounded-lg">
+            </div>
+            <div>
+                <label class="font-semibold">Practice End Time</label>
+                <input type="time" name="end_time" value="{{ profile.end_time|time:'H:i' }}" class="w-full border p-3 rounded-lg">
+            </div>
+        </div>
+        
+        <h3 class="mt-8 font-semibold">Contact Information</h3>
+        <div class="grid grid-cols-2 gap-6 mt-2">
+            <div>
+                <label class="font-light">Email Address</label>
+                <input type="email" name="email" value="{{ user.email }}" class="w-full border p-3 rounded-lg" required>
+                {% if user_form.email.errors %}
+                    <p class="text-red-500 text-sm">{{ user_form.email.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="font-light">Phone Number</label>
+                <input type="text" name="phone_number" value="{{ user.phone_number }}" class="w-full border p-3 rounded-lg" required>
+                {% if user_form.phone_number.errors %}
+                    <p class="text-red-500 text-sm">{{ user_form.phone_number.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="mt-6 flex justify-start">
+            <button type="submit" class="bg-[#10217D] text-white px-6 py-2 rounded-lg">Save Changes</button>
+            <a href="{% url 'profile' %}" class="ml-4 text-gray-500">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

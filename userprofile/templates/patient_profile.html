@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Patient Profile{% endblock %}
+
+{% block content %}
+<div class="p-4 max-w-4xl mx-auto">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <img src="{{ user.gambar }}" alt="Profile Picture"  class="w-32 h-32 rounded-full object-cover" alt="Patient Photo">
+            <div>
+                <h2 class="text-xl font-semibold">{{ user.full_name }}</h2>
+                <p class="text-gray-500">{{ user.email }}</p>
+            </div>
+        </div>
+        <a href="{% url 'edit_patient_profile' %}" class="bg-[#10217D] text-white px-5 py-2 rounded-lg">
+            Edit
+        </a>        
+    </div>
+    
+    <div class="mt-8 grid grid-cols-2 gap-6">
+        <div>
+            <label class="font-semibold">Full Name</label>
+            <input type="text" value="{{ user.full_name }}" class="w-full border p-3 rounded-lg bg-gray-100" readonly>
+        </div>
+        <div>
+            <label class="font-semibold">Nick Name</label>
+            <input type="text" value="{{ profile.nickname }}" class="w-full border p-3 rounded-lg bg-gray-100" readonly>
+        </div>
+        <div>
+            <label class="font-semibold">Gender</label>
+            <input type="text" value="{{ profile.gender }}" class="w-full border p-3 rounded-lg bg-gray-100" readonly>
+        </div>
+        <div>
+            <label class="font-semibold">Age</label>
+            <input type="text" value="{{ profile.age }}" class="w-full border p-3 rounded-lg bg-gray-100" readonly>
+        </div>
+        <div>
+            <label class="font-semibold">Height</label>
+            <input type="text" value="{{ profile.height }}" class="w-full border p-3 rounded-lg bg-gray-100" readonly>
+        </div>
+        <div>
+            <label class="font-semibold">Weight</label>
+            <input type="text" value="{{ profile.weight }}" class="w-full border p-3 rounded-lg bg-gray-100" readonly>
+        </div>
+    </div>
+    
+    <h3 class="mt-8 font-semibold">Contact Information</h3>
+    <div class="grid grid-cols-2 gap-6 mt-2">
+        <div>
+            <label class="font-light">My Email Address</label>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="text-blue-500">✉</span>
+                <p>{{ user.email }}</p>
+            </div>
+            <p class="text-gray-500 text-sm">Last Login: {{ user.last_login }}</p>
+        </div>
+        <div>
+            <label class="font-light">My Phone Number</label>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="text-blue-500">✉</span>
+                <p>{{ user.phone_number }}</p>
+            </div>
+            
+        </div>
+    </div>
+    
+    <div class="mt-4 flex justify-start">
+        <button class="bg-[#4182F9] bg-opacity-10 text-[#4182F9] px-6 py-2 rounded-xl border border-[#4182F9]">Transaction History</button>
+    </div>
+</div>
+{% endblock %}
