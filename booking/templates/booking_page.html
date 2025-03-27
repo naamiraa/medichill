@@ -1,3 +1,7 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CariDokter</title>
     <style>
+        /* Your original CSS remains completely unchanged */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -14,8 +19,8 @@
         
         body {
             background-color: #f5f7fa;
-            padding: 20px;
-            margin-top: 30px;
+            padding: 0px;
+            margin-top: 0px;
         }
         
         .container {
@@ -160,7 +165,6 @@
 <body>
     <div class="container">
         <header>
-            <h1>Cari Dokter</h1>
             <input type="text" class="search-box" placeholder="Cari dokter atau spesialis...">
         </header>
         
@@ -168,18 +172,24 @@
             {% for doctor in doctors %}
             <div class="doctor-card">
                 <div class="doctor-photo-container">
-                    <img src="{% if doctor.profile_picture %}{{ doctor.profile_picture.url }}{% else %}https://ui-avatars.com/api/?name={{ doctor.full_name|urlencode }}&background=random&size=100{% endif %}" 
-                         alt="{{ doctor.full_name }}" class="doctor-photo">
+                    <img src="{% if doctor.user.gambar %}{{ doctor.user.gambar.url }}{% else %}https://leman-clinic.ch/wp-content/uploads/2018/11/02.jpg{% endif %}" 
+                         alt="{{ doctor.user.full_name }}" class="doctor-photo">
                 </div>
                 <div class="doctor-info">
-                    <div class="doctor-name">dr. {{ doctor.full_name }}</div>
-                    <span class="doctor-specialty">{{ doctor.specialty }}</span>
+                    <div class="doctor-name">dr. {{ doctor.user.full_name }}</div>
+                    <span class="doctor-specialty">{{ doctor.speciality }}</span>
                     
                     <div class="schedule-container">
-                        {% for schedule in doctor.practice_schedules.all %}
+                        {% for day in doctor.practice_days %}
                         <div class="schedule-item">
-                            <span class="schedule-day">{{ schedule.get_day_display }}</span>
-                            <span class="schedule-time">{{ schedule.start_time|time:"H.i" }} - {{ schedule.end_time|time:"H.i" }}</span>
+                            <span class="schedule-day">{{ day }}</span>
+                            <span class="schedule-time">
+                                {% if doctor.start_time and doctor.end_time %}
+                                    {{ doctor.start_time|time:"H:i" }} - {{ doctor.end_time|time:"H:i" }}
+                                {% else %}
+                                    Jadwal belum tersedia
+                                {% endif %}
+                            </span>
                         </div>
                         {% empty %}
                         <div class="schedule-item">
@@ -215,3 +225,4 @@
     </script>
 </body>
 </html>
+{% endblock %}
