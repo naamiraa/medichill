@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Doctor - MediChill{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center mt-10 w-full px-6">
+    <h1 class="text-3xl font-bold">Register a Doctor</h1>
+    <p class="text-center text-gray-600">
+        Only administrators can register doctors.
+    </p>
+
+    <form method="post" class="mt-6 w-full max-w-lg">
+        {% csrf_token %}
+
+        <div class="flex flex-col gap-4">
+            <label class="block text-gray-700 mt-4">Full Name</label>
+            {{ form.full_name }}
+
+            <label class="block text-gray-700 mt-4">Email</label>
+            {{ form.email }}
+
+            <label class="block text-gray-700 mt-4">Phone Number</label>
+            {{ form.phone_number }}
+
+            <label class="block text-gray-700 mt-4">Speciality</label>
+            {{ form.speciality }}
+
+            <label class="block text-gray-700 mt-4">Medical Practice License</label>
+            {{ form.medical_practice_license }}
+
+            <label class="block text-gray-700 mt-4">Practice Days</label>
+            <div class="flex flex-wrap gap-2">
+                {{ form.practice_days }}
+            </div>
+
+            <label class="block text-gray-700 mt-4">Start Time</label>
+            {{ form.start_time }}
+
+            <label class="block text-gray-700 mt-4">End Time</label>
+            {{ form.end_time }}
+
+            <label class="block text-gray-700 mt-4">Age</label>
+            {{ form.age }}
+
+            <label class="block text-gray-700 mt-4">Create a Password</label>
+            <div class="relative">
+                {{ form.password1 }}
+                <p class="text-sm text-gray-500">{{ form.password1.help_text }}</p>
+            </div>
+
+            <label class="block text-gray-700 mt-4">Confirm Password</label>
+            {{ form.password2 }}
+        </div>
+
+        <div class="flex items-center mt-6">
+            <input type="checkbox" id="agree" class="mr-2 w-5 h-5">
+            <label for="agree" class="text-sm text-gray-600">
+                By registering this doctor, you agree to the 
+                <a href="#" class="text-blue-500">Terms of Service</a> and 
+                <a href="#" class="text-blue-500">Privacy Policy</a>.
+            </label>
+        </div>
+
+        <button type="submit" id="registerBtn" class="w-full bg-gray-300 text-white py-3 rounded-lg mt-6 text-lg font-semibold" disabled>
+            Register Doctor
+        </button>
+    </form>
+</div>
+
+<script>
+    document.getElementById('agree').addEventListener('change', function() {
+        const registerBtn = document.getElementById('registerBtn');
+        registerBtn.disabled = !this.checked;
+        registerBtn.classList.toggle('bg-[#10217D]', this.checked);
+        registerBtn.classList.toggle('bg-gray-300', !this.checked);
+    });
+</script>
+{% endblock %}
