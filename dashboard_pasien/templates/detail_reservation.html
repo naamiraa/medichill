@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-[#DDF2F4] p-6">
+    <div class="max-w-3xl mx-auto space-y-6">
+        <!-- Diagnosis Details -->
+        <div class="bg-white shadow-lg rounded-lg p-6 space-y-4">
+
+            <!-- Header -->
+            <div class="text-center border-b pb-4">
+                <h1 class="text-3xl font-bold">
+                    <span class="text-[#10217D]">Medi</span><span class="text-[#527C88]">Chill</span>
+                </h1>
+                <p class="font-semibold">
+                    <span class="text-gray-500">Reservation ID:</span>
+                    <span class="text-black">#MDC-00{{ reservation.id }}</span>
+                </p>
+            </div>
+
+            <!-- Doctor & Patient Info -->
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Patient Card -->
+                <div class="p-6 flex items-start space-x-4">
+                    <img src="https://via.placeholder.com/50" alt="Patient Profile" class="w-16 h-16 rounded-full">
+                    <div class="flex flex-col">
+                        <h2 class="font-bold">Patient</h2>
+                        <p class="text-lg font-semibold">{{ diagnosis.id_pasien.nama }}</p>
+                        <p class="text-gray-500 text-sm">{{ diagnosis.id_pasien.age }}</p>
+                    </div>
+                </div>
+
+                <!-- Doctor Card -->
+                <div class="p-6 flex items-start space-x-4">
+                    <img src="https://via.placeholder.com/50" alt="Patient Profile" class="w-16 h-16 rounded-full">
+                    <div class="flex flex-col">
+                        <h2 class="font-bold">Doctor</h2>
+                        <p class="text-lg font-semibold">{{ diagnosis.id_dokter.nama }}</p>
+                        <p class="text-gray-500 text-sm">{{ diagnosis.id_dokter.spesialis }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reservation Details -->
+            <div class="space-y-2">
+                <h3 class="text-xl font-bold text-gray-700">Reservation Details</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-500 text-sm">Date & Time</p>
+                        <p class="text-lg font-semibold">{{ reservation.time }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Status</p>
+                        <p class="text-green-600 text-lg font-semibold">Active</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Reservation ID</p>
+                        <p class="text-lg font-semibold">#MDC-00{{ reservation.id }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Type</p>
+                        <p class="text-lg font-semibold">{{ reservation.id_dokter.spesialis }}</p>
+                    </div>
+                </div>
+            </div>
+            <!-- <a href="{% url 'dashboard_pasien:reservation_history %}"
+                class="bg-[#DBE8FF] text-[#4182F9] px-8 py-2 rounded-lg font-semibold hover:bg-[#79A9FF] transition mt-4 block text-center mx-auto block w-fit">
+                Back
+            </a> -->
+
+        </div>
+    </div>
+</body>
+
+</html>
