@@ -14,12 +14,22 @@
     <header class="bg-[#DDF2F4] p-4 flex justify-between items-center">
         <h1 class="text-2xl font-bold text-[#10217D]">Medi <span class="text-[#527C88]">Chill</span></h1>
         <nav class="flex items-center gap-4">
-            <a href="#" class="text-gray-600 hover:text-[#10217D]">Healthcare</a>
-            <a href="#" class="text-gray-600 hover:text-[#10217D]">Medicines</a>
-            <a href="#" class="text-gray-600 hover:text-[#10217D]">About Us</a>
-            <button class="bg-[#10217D] text-white px-4 py-2 rounded-full hover:bg-[#0D1A6A]">Consult Online</button>
+            {% if user.is_authenticated %}
+                <a href="#" class="text-gray-600 hover:text-[#10217D]">Healthcare</a>
+                <a href="#" class="text-gray-600 hover:text-[#10217D]">Medicines</a>
+                <a href="#" class="text-gray-600 hover:text-[#10217D]">About Us</a>
+                <button class="bg-[#10217D] text-white px-4 py-2 rounded-full hover:bg-[#0D1A6A]">Consult Online</button>
+                
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-700">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="bg-[#10217D] text-white px-4 py-2 rounded-full hover:bg-[#0D1A6A]">Login</a>
+            {% endif %}
         </nav>
     </header>
+
 
     <!-- Main Content -->
     <main class="container mx-auto p-6">

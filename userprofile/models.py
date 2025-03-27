@@ -7,7 +7,7 @@ class CustomUser(AbstractUser):
         ('patient', 'Pasien'),
         ('doctor', 'Dokter')
     )
-    user_type = models.CharField(max_length=10, choices=USER_TYPE_CHOICES)
+    user_type = models.CharField(max_length=10, choices=USER_TYPE_CHOICES, default='patient')
 
     phone_regex = RegexValidator(
         regex=r'^(\+62|62|0)8[1-9][0-9]{6,9}$',

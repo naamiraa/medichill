@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - MediChill{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center mt-10 w-full px-6">
+        <h1 class="text-3xl font-bold">Create an account</h1>
+        <p class="text-center text-gray-600">
+            Already have an account? 
+            <a href="{% url 'login' %}" class="text-blue-500">Log in</a>
+        </p>
+       
+        <form method="post" class="mt-6 w-full max-w-lg">
+            {% csrf_token %}
+            <div class="flex flex-col gap-4">
+                <label class="block text-gray-700 mt-4">Full Name</label>
+                {{ form.full_name }}
+               
+                <label class="block text-gray-700 mt-4">Email</label>
+                {{ form.email }}
+               
+                <!-- <label class="block text-gray-700 mt-4">User Type</label>
+                {{ form.user_type }} -->
+               
+                <label class="block text-gray-700 mt-4">Create a password</label>
+                <div class="relative">
+                    {{ form.password1 }}
+                    <p class="text-sm text-gray-500">{{ form.password1.help_text }}</p>
+                </div>
+               
+                <label class="block text-gray-700 mt-4">Confirm password</label>
+                {{ form.password2 }}
+            </div>
+           
+            <div class="flex items-center mt-6">
+                <input type="checkbox" id="agree" class="mr-2 w-5 h-5">
+                <label for="agree" class="text-sm text-gray-600">
+                    By creating an account, you agree to the 
+                    <a href="#" class="text-blue-500">Terms of use</a> and 
+                    <a href="#" class="text-blue-500">Privacy Policy</a>.
+                </label>
+            </div>
+           
+            <button type="submit" id="registerBtn" class="w-full bg-gray-300 text-white py-3 rounded-lg mt-6 text-lg font-semibold" disabled>
+                Create an account
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('agree').addEventListener('change', function() {
+        const registerBtn = document.getElementById('registerBtn');
+        registerBtn.disabled = !this.checked;
+        registerBtn.classList.toggle('bg-[#10217D]', this.checked);
+        registerBtn.classList.toggle('bg-gray-300', !this.checked);
+    });
+</script>
+{% endblock %}
