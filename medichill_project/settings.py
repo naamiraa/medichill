@@ -42,6 +42,8 @@ INSTALLED_APPS = [
 ]
 
 AUTH_USER_MODEL = 'userprofile.CustomUser'
+LOGIN_REDIRECT_URL = 'profile'
+LOGIN_URL = 'login'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

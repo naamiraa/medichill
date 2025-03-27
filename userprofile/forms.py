@@ -1,5 +1,67 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.core.validators import RegexValidator
 from .models import DoctorProfile, PatientProfile, CustomUser
+
+
+class UserRegistrationForm(UserCreationForm):
+    # USER_TYPE_CHOICES = (
+    #     ('patient', 'Pasien'),
+    #     ('doctor', 'Dokter')
+    # )
+    
+    phone_regex = RegexValidator(
+        regex=r'^(\+62|62|0)8[1-9][0-9]{6,9}$',
+        message="Nomor telepon harus dalam format: +628123456789 atau 08123456789."
+    )
+    
+    phone_number = forms.CharField(
+        validators=[phone_regex],
+        widget=forms.TextInput(attrs={'class': 'w-full p-3 border rounded-lg mt-1', 'placeholder': 'Enter your phone number'}),
+        required=False
+    )
+    
+    # user_type = forms.ChoiceField(
+    #     choices=USER_TYPE_CHOICES, 
+    #     widget=forms.Select(attrs={'class': 'w-full p-3 border rounded-lg mt-1'}),
+    #     required=True
+    # )
+    
+    email = forms.EmailField(
+        widget=forms.EmailInput(attrs={'class': 'w-full p-3 border rounded-lg mt-1', 'placeholder': 'Enter your email address'}),
+        required=True
+    )
+    
+    full_name = forms.CharField(
+        widget=forms.TextInput(attrs={'class': 'w-full p-3 border rounded-lg mt-1', 'placeholder': 'Enter your full name'}),
+        required=True
+    )
+    
+    password1 = forms.CharField(
+        label='Password',
+        widget=forms.PasswordInput(attrs={'class': 'w-full p-3 border rounded-lg mt-1', 'placeholder': 'Create a password'}),
+        help_text="Use 8 or more characters with a mix of letters, numbers & symbols"
+    )
+    
+    password2 = forms.CharField(
+        label='Confirm Password',
+        widget=forms.PasswordInput(attrs={'class': 'w-full p-3 border rounded-lg mt-1', 'placeholder': 'Confirm your password'})
+    )
+
+    class Meta:
+        model = CustomUser
+        fields = ['full_name', 'email', 'phone_number', 'password1', 'password2']
+
+class UserLoginForm(forms.Form):
+    email = forms.EmailField(
+        widget=forms.EmailInput(attrs={'class': 'w-full p-3 border rounded-lg mt-1', 'placeholder': 'Enter your email address'}),
+        required=True
+    )
+    
+    password = forms.CharField(
+        widget=forms.PasswordInput(attrs={'class': 'w-full p-3 border rounded-lg mt-1', 'placeholder': 'Enter your password'}),
+        required=True
+    )
 
 class UserUpdateForm(forms.ModelForm):
     class Meta:
