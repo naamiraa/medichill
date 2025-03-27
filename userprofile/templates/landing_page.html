@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediChill - Online Appointment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-[#F8FCFF] to-[#E6F2F8] text-gray-900 relative">
+
+    <!-- Decorative Elements -->
+    <div class="absolute top-0 left-0 w-32 h-32 bg-[#DDF2F4] rounded-br-full"></div>
+    <!-- <div class="absolute bottom-0 right-0 w-72 h-72 bg-[#DDF2F4] rounded-tl-3xl"></div> -->
+
+    <!-- Navbar -->
+    <header class="flex justify-between items-center p-6 relative z-10">
+        <h1 class="text-2xl font-bold text-[#10217D] ml-10">
+            Medi <span class="text-[#527C88]">Chill</span>
+        </h1>
+        <nav class="flex items-center gap-6 mr-10">
+            <a href="{% url 'login' %}" class="text-[#10217D] hover:underline">Login</a>
+            <a href="{% url 'register' %}" class="bg-[#10217D] text-white px-5 py-2 rounded-full hover:bg-[#0D1A6A] transition">
+                JOIN US →
+            </a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative flex flex-col md:flex-row items-center justify-center min-h-[80vh] max-w-6xl mx-auto p-6 gap-12">
+        <!-- Left Side: Text -->
+        <div class="flex-1 text-center md:text-left">
+            <p class="text-[#5B9BD5] font-semibold text-lg">Welcome</p>
+            <h2 class="text-5xl font-bold text-[#10217D] leading-tight">
+                Online <br> Appointment
+            </h2>
+            <p class="mt-4 text-gray-600">
+                Medical Functional is most focused in helping you discover your most beautiful smile.
+            </p>
+            <a href="{% url 'register' %}" class="mt-6 inline-block bg-[#10217D] text-white px-6 py-3 rounded-full hover:bg-[#0D1A6A] shadow-lg transition-transform transform hover:scale-105">
+                JOIN US →
+            </a>
+        </div>
+
+        <!-- Right Side: Image with Background -->
+        <div class="relative flex-1 flex justify-center">
+            <!-- Rounded Background -->
+            <div class="absolute w-80 h-80 bg-[#DDF2F4] rounded-3xl top-6 right-6"></div>
+            <!-- Doctor Image (With Hover Effect) -->
+            <img src="https://i.ibb.co.com/MySjWDJP/Ahn-Hyo-Seop-1.png" alt="Doctor"
+                class="relative w-72 h-72 rounded-3xl shadow-lg object-cover transition-transform transform hover:scale-105 duration-300">
+        </div>
+    </section>
+
+</body>
+</html>
