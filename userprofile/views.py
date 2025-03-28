@@ -66,6 +66,26 @@ def register_view(request):
     
     return render(request, 'register.html', {'form': form})
 
+# def login_view(request):
+#     if request.method == 'POST':
+#         form = UserLoginForm(request.POST)
+#         if form.is_valid():
+#             email = form.cleaned_data['email']
+#             password = form.cleaned_data['password']
+           
+#             user = authenticate(request, username=email, password=password)
+            
+#             if user is not None:
+#                 login(request, user)
+#                 return redirect('landing_booking')  
+#             else:
+#                 messages.error(request, 'Invalid email or password')
+#     else:
+#         form = UserLoginForm()
+    
+#     return render(request, 'login.html', {'form': form})
+
+
 def login_view(request):
     if request.method == 'POST':
         form = UserLoginForm(request.POST)
@@ -77,13 +97,20 @@ def login_view(request):
             
             if user is not None:
                 login(request, user)
-                return redirect('landing_booking')  
+                
+                # Cek user_type untuk menentukan redirect
+                if user.user_type == 'patient':
+                    return redirect('landing_booking')
+                elif user.user_type == 'doctor':
+                    return redirect('dashboard_dokter')
+                
             else:
                 messages.error(request, 'Invalid email or password')
     else:
         form = UserLoginForm()
     
     return render(request, 'login.html', {'form': form})
+
 
 def logout_view(request):
     logout(request)

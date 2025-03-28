@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f8fb;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        .profile {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+        }
+        .profile img {
+            border-radius: 50%;
+            width: 90px;
+            height: 90px;
+            margin-right: 25px;
+        }
+        .patient-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #10217D;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 7px;
+            font-size: 14px;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #10217D;
+            outline: none;
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .submit-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            background: #a8ebf2;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 16px;
+        }
+        .submit-btn:hover {
+            background: #80d0e0;
+        }
+        .alert-box {
+            background: #dbeafe;
+            color: #10217D;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .prescription-btn {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #10217D;
+            background: white;
+            color: #10217D;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .prescription-btn:hover {
+            background: #10217D;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="javascript:history.back();" class="back-button"><i class="fas fa-arrow-left"></i></a>
+        <div class="profile">
+            <img src="profile-image-url.jpg" alt="Patient Image">
+            <div>
+                <p class="patient-name">Patient Name: {{ booking.pasien.user.full_name }}</p>
+                <p class="age-info">Umur: {{ booking.pasien.age }} tahun</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="disease">Nama Penyakit</label>
+                <input type="text" id="disease" name="disease" value="{{ medical_record.disease|default_if_none:'' }}" {% if booking.status == "Selesai" %}readonly{% endif %} required>
+            </div>
+    
+            <div class="form-group">
+                <label for="summary">Ringkasan Pemeriksaan</label>
+                <input type="text" id="summary" name="summary" value="{{ medical_record.summary|default_if_none:'' }}" {% if booking.status == "Selesai" %}readonly{% endif %} required>
+            </div>
+    
+            <div class="form-group">
+                <label for="treatment">Rencana Perawatan</label>
+                <input type="text" id="treatment" name="treatment" value="{{ medical_record.treatment|default_if_none:'' }}" {% if booking.status == "Selesai" %}readonly{% endif %} required>
+            </div>
+            
+            {% if booking.status == "Selesai" %}
+                <div class="alert-box">
+                    <p><i class="fas fa-check-circle"></i> Pemeriksaan sudah selesai, data tidak dapat diedit.</p>
+                </div>
+            {% endif %}
+    
+            <div class="button-group">
+                <button type="button" class="prescription-btn">Resep Obat</button>
+                {% if booking.status != "Selesai" %}
+                    <button type="submit" class="submit-btn">Submit</button>
+                {% endif %}
+            </div>
+        </form>
+
+        {% if messages %}
+            <div style="background: #d4edda; color: #155724; padding: 10px; margin-bottom: 15px; border-radius: 5px;">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

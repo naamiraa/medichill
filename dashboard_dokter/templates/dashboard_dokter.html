@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f8fb;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background-color: #e0f7fa;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar .brand {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .navbar .brand span:first-child {
+            color: #10217D; /* Medi */
+        }
+
+        .navbar .brand span:last-child {
+            color: #527C88; /* Chill */
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #10217D;
+            margin-bottom: 10px;
+        }
+
+        .menu a {
+            margin-left: 25px;
+            color: #333;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .appointments {
+            padding: 30px;
+        }
+
+        .appointment-card {
+            background-color: #DDF2F4;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile img {
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            margin-right: 15px;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .patient-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .appointment-date {
+            font-size: 14px;
+            color: #444;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .details-link {
+            color: #2979ff;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .details-link:hover {
+            color: #004ecb;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="brand">
+            <span>Medi</span><span>Chill</span>
+        </div>
+        <div class="menu">
+            <a href="#">Healthcare</a>
+            <a href="#">Medicines</a>
+            <a href="#">About Us</a>
+        </div>
+    </div>
+
+    <h2 class="section-title">DAFTAR PASIEN</h2>
+    
+    <div class="appointments">
+        {% for booking in bookings %}
+        <div class="appointment-card">
+            <div class="profile">
+                <img src="{{ booking.pasien.user.gambar }}" alt="Pasien">
+                <div class="profile-info">
+                    <p class="patient-name">{{ booking.pasien.user.full_name }}</p>
+                    <p class="appointment-date">
+                        <i class="fas fa-calendar-alt"></i> {{ booking.tanggal|date:"l, d F Y" }} | {{ booking.jam }}
+                    </p>
+                </div>
+            </div>
+            <a href="{% url 'appointment_detail' booking.id %}" class="details-link">See Details</a>
+        </div>
+        {% empty %}
+            <p style="text-align: center;">No appointments found.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
