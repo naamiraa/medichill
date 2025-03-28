@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'booking',
     'userprofile',
+    'dashboard_dokter',
 ]
 
 AUTH_USER_MODEL = 'userprofile.CustomUser'
