@@ -1,3 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,11 +16,48 @@
         }
         .container {
             max-width: 900px;
-            margin: 40px auto;
+            margin: 20px auto;
             background: white;
-            padding: 30px;
+            padding: 20px;
             border-radius: 12px;
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+
+        }
+        .header-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #10217D;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        .medi {
+            color: #10217D;
+        }
+
+        .chill {
+            color: #527C88;
+        }
+
+
+        .sub-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        .queue-number {
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px; 
+        }
+        .back-button {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: #10217D;
+            font-size: 14px;
+            text-decoration: none;
         }
         .profile {
             display: flex;
@@ -33,13 +72,21 @@
             height: 90px;
             margin-right: 25px;
         }
+        .patient-info {
+            text-align: left;
+        }
         .patient-name {
             font-size: 20px;
             font-weight: bold;
             color: #10217D;
         }
+        .age-info {
+            font-size: 14px;
+            color: #333;
+        }
         .form-group {
             margin-bottom: 18px;
+            text-align: left;
         }
         .form-group label {
             display: block;
@@ -89,7 +136,6 @@
             align-items: center;
             gap: 10px;
         }
-
         .prescription-btn {
             flex: 1;
             padding: 14px;
@@ -103,7 +149,6 @@
             font-size: 16px;
             transition: all 0.3s ease;
         }
-
         .prescription-btn:hover {
             background: #10217D;
             color: white;
@@ -112,33 +157,40 @@
 </head>
 <body>
     <div class="container">
-        <a href="javascript:history.back();" class="back-button"><i class="fas fa-arrow-left"></i></a>
+        <h1 class="header-title">
+            <span class="medi">Medi</span><span class="chill">Chill</span>
+        </h1>
+        <p class="sub-title">Medical Diagnostic Sheet</p>
+        <p class="queue-number" style="text-align: center; font-size: 12px; color: #666;">#MDC{{ booking.nomor_antrian }}</p>
+        
+        <a href="javascript:history.back();" class="back-button"><i class="fas fa-arrow-left"></i> Back</a>
+        
         <div class="profile">
-            <img src="profile-image-url.jpg" alt="Patient Image">
-            <div>
+            <img src="{{ booking.pasien.user.gambar }}" alt="Patient Image">
+            <div class="patient-info">
                 <p class="patient-name">Patient Name: {{ booking.pasien.user.full_name }}</p>
-                <p class="age-info">Umur: {{ booking.pasien.age }} tahun</p>
+                <p class="age-info">{{ booking.pasien.age }} years old</p>
             </div>
         </div>
-
+    
         <form method="POST">
             {% csrf_token %}
-
+    
             <div class="form-group">
-                <label for="disease">Nama Penyakit</label>
+                <label for="disease">Diagnostic Disease</label>
                 <input type="text" id="disease" name="disease" value="{{ medical_record.disease|default_if_none:'' }}" {% if booking.status == "Selesai" %}readonly{% endif %} required>
             </div>
     
             <div class="form-group">
-                <label for="summary">Ringkasan Pemeriksaan</label>
+                <label for="summary">Examination Summary</label>
                 <input type="text" id="summary" name="summary" value="{{ medical_record.summary|default_if_none:'' }}" {% if booking.status == "Selesai" %}readonly{% endif %} required>
             </div>
     
             <div class="form-group">
-                <label for="treatment">Rencana Perawatan</label>
+                <label for="treatment">Treatment</label>
                 <input type="text" id="treatment" name="treatment" value="{{ medical_record.treatment|default_if_none:'' }}" {% if booking.status == "Selesai" %}readonly{% endif %} required>
             </div>
-            
+    
             {% if booking.status == "Selesai" %}
                 <div class="alert-box">
                     <p><i class="fas fa-check-circle"></i> Pemeriksaan sudah selesai, data tidak dapat diedit.</p>
@@ -152,7 +204,7 @@
                 {% endif %}
             </div>
         </form>
-
+    
         {% if messages %}
             <div style="background: #d4edda; color: #155724; padding: 10px; margin-bottom: 15px; border-radius: 5px;">
                 {% for message in messages %}
@@ -163,3 +215,4 @@
     </div>
 </body>
 </html>
+{% endblock %}

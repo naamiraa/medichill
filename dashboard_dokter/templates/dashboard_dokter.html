@@ -1,3 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,72 +15,50 @@
             padding: 0;
         }
 
-        .navbar {
-            background-color: #e0f7fa;
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .navbar .brand {
-            font-size: 24px;
-            font-weight: bold;
-        }
-
-        .navbar .brand span:first-child {
-            color: #10217D; /* Medi */
-        }
-
-        .navbar .brand span:last-child {
-            color: #527C88; /* Chill */
-        }
-
-        .section-title {
+        .dashboard-title {
             text-align: center;
-            font-size: 24px;
+            font-size: 28px;
             font-weight: bold;
             color: #10217D;
-            margin-bottom: 10px;
-        }
-
-        .menu a {
-            margin-left: 25px;
-            color: #333;
-            text-decoration: none;
-            font-size: 16px;
-            font-weight: 500;
+            margin-top: 20px;
         }
 
         .appointments {
-            padding: 30px;
+            padding: 15px;
+            max-width: 900px;
+            margin: auto;
         }
 
         .appointment-card {
-            background-color: #DDF2F4;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
+            padding: 15px;
+            max-width: 700px;
+            margin: 0 auto 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #10217D;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
         }
 
-        .profile {
+        .appointment-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .appointment-card .profile {
             display: flex;
             align-items: center;
+            flex: 1; /* Biar kolom kiri fleksibel */
         }
+
 
         .profile img {
             border-radius: 50%;
-            width: 55px;
-            height: 55px;
-            margin-right: 15px;
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
         }
 
         .profile-info {
@@ -88,20 +68,74 @@
 
         .patient-name {
             font-weight: bold;
-            font-size: 16px;
+            font-size: 14px;
             margin: 0;
         }
 
         .appointment-date {
-            font-size: 14px;
+            font-size: 12px;
             color: #444;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .booking-number {
+            font-size: 10px;
+            font-weight: bold;
+            color: #10217D;
+            background: #dbeafe;
+            padding: 3px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .pending-badge {
+            background: #10217D;
+            color: white; 
+        }
+
+
+        .completed {
+            border-left: 6px solid #10217D;
+        }
+        .pending {
+            border-left: 6px solid #e0f7fa;
+        }
+
+        .status-finished {
+            background: #e3f2fd; 
+            color: #10217D; 
+            font-size: 12px;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
+        .status-finished i {
+            color: #10217D;
+        }
+
+        .status-inprogress {
+            color: #10217D; 
+            font-size: 12px;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-inprogress i {
+            color: #10217D;
+        }
+
         .details-link {
-            color: #2979ff;
+            color: #10217D;
             text-decoration: none;
             font-weight: bold;
             transition: color 0.3s;
@@ -111,39 +145,70 @@
             color: #004ecb;
             text-decoration: underline;
         }
+
+        .appointment-card .status-container {
+            flex: 1; 
+            text-align: center;
+        }
+
+        .appointment-card .details-link {
+            flex: 0.5;
+            text-align: right;
+        }
+
+        .status-finished, .status-inprogress {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
     </style>
 </head>
-<body>
-    <div class="navbar">
-        <div class="brand">
-            <span>Medi</span><span>Chill</span>
-        </div>
-        <div class="menu">
-            <a href="#">Healthcare</a>
-            <a href="#">Medicines</a>
-            <a href="#">About Us</a>
-        </div>
-    </div>
 
-    <h2 class="section-title">DAFTAR PASIEN</h2>
+<body>
+
+
+    <h2 class="dashboard-title">DAFTAR PASIEN</h2>
     
     <div class="appointments">
-        {% for booking in bookings %}
-        <div class="appointment-card">
-            <div class="profile">
-                <img src="{{ booking.pasien.user.gambar }}" alt="Pasien">
-                <div class="profile-info">
-                    <p class="patient-name">{{ booking.pasien.user.full_name }}</p>
-                    <p class="appointment-date">
-                        <i class="fas fa-calendar-alt"></i> {{ booking.tanggal|date:"l, d F Y" }} | {{ booking.jam }}
-                    </p>
+        {% for item in bookings %}
+            {% with booking=item.booking form_status=item.form_status %}
+            <div class="appointment-card {% if form_status == 'Selesai' %}completed{% else %}pending{% endif %}">
+                <div class="profile">
+                    <img src="{{ booking.pasien.user.gambar }}" alt="Pasien">
+                    <div class="profile-info">
+                        <p class="booking-number">Booking ID: ID00{{ booking.id }}</p>
+                        <p class="patient-name">{{ booking.pasien.user.full_name }}</p>
+                        <p class="appointment-date">
+                            <i class="fas fa-calendar-alt"></i> {{ booking.tanggal|date:"l, d F Y" }} | {{ booking.jam }}
+                        </p>
+                    </div>
                 </div>
+                
+                <!-- Status dipindah ke tengah -->
+                <div class="status-container">
+                    {% if form_status == 'Selesai' %}
+                        <div class="status-finished">
+                            <i class="fas fa-check-circle"></i> Selesai
+                        </div>
+                    {% else %}
+                        <div class="status-inprogress">
+                            <i class="fas fa-circle"></i> In Progress
+                        </div>
+                    {% endif %}
+                </div>
+            
+                <!-- Link di kanan -->
+                <a href="{% url 'appointment_detail' booking.id %}" class="details-link">See Details</a>
             </div>
-            <a href="{% url 'appointment_detail' booking.id %}" class="details-link">See Details</a>
-        </div>
+            {% endwith %}
         {% empty %}
             <p style="text-align: center;">No appointments found.</p>
         {% endfor %}
     </div>
 </body>
 </html>
+{% endblock %}

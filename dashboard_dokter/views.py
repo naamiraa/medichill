@@ -7,8 +7,28 @@ from django.contrib import messages
 
 @login_required
 def dashboard_dokter(request):
-    bookings = Booking.objects.filter(dokter__user=request.user)  
-    return render(request, 'dashboard_dokter.html', {'bookings': bookings})
+    bookings = Booking.objects.filter(dokter__user=request.user)
+    
+    bookings_with_status = []
+    
+    for booking in bookings:
+        form_status = "Belum Diisi"
+        try:
+            medical_record = booking.medicalrecord  
+            if medical_record.disease and medical_record.summary and medical_record.treatment:
+                form_status = "Selesai"
+        except MedicalRecord.DoesNotExist:
+            pass
+        
+        bookings_with_status.append({
+            "booking": booking,
+            "form_status": form_status
+        })
+    
+    # Urutkan: yang "Selesai" ditaruh di bawah
+    bookings_with_status.sort(key=lambda b: (b["form_status"] == "Selesai", b["booking"].tanggal, b["booking"].jam))
+
+    return render(request, 'dashboard_dokter.html', {'bookings': bookings_with_status})
 
 
 def appointment_details(request, id):
