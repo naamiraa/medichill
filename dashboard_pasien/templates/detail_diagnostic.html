@@ -1,37 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
+{% load static %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medical Diagnostic</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
+{% block title %}Medical Diagnostic{% endblock %}
 
-<body class="bg-[#DDF2F4] p-6">
+{% block content %}
+
+<body class="bg-[#DDF2F4]">
     <div class="max-w-3xl mx-auto space-y-6">
         <!-- Diagnosis Details -->
         <div class="bg-white shadow-lg rounded-lg p-6 space-y-4">
 
             <!-- Header -->
             <div class="text-center border-b pb-4">
-                <h1 class="text-3xl font-bold">
+                <h1 class="text-4xl font-bold">
                     <span class="text-[#10217D]">Medi</span><span class="text-[#527C88]">Chill</span>
                 </h1>
-                <p class="text-lg font-semibold text-gray-700">Medical Diagnostic Sheet #MDC-00{{ reservation.id }}</p>
-                <!-- buat idnya diagnostic/reserv -->
-                <p class="text-sm text-gray-500">{{ reservation.waktu }}</p>
+                <p class="text-lg font-semibold text-gray-700">Medical Diagnostic Sheet</p>
+                <p class="font-medium text-sm text-gray-500">#MDC{{ booking.id }}{{ booking.nomor_antrian }}</p>
             </div>
 
             <!-- Doctor & Patient Info -->
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-2 gap-4 border-b pb-4">
                 <!-- Patient Card -->
                 <div class="p-6 flex items-start space-x-4">
                     <img src="https://via.placeholder.com/50" alt="Patient Profile" class="w-16 h-16 rounded-full">
                     <div class="flex flex-col">
-                        <h2 class="font-bold">Patient</h2>
-                        <p class="text-lg font-semibold">{{ diagnosis.id_pasien.nama }}</p>
-                        <p class="text-gray-500 text-sm">{{ diagnosis.id_pasien.age }}</p>
+                        <h2 class="font-bold">Patient Name</h2>
+                        <p class="text-lg font-semibold">{{ booking.pasien.user.full_name }}</p>
+                        <p class="text-gray-500 text-sm">{{ booking.pasien.age }} years old</p>
                     </div>
                 </div>
 
@@ -39,33 +35,58 @@
                 <div class="p-6 flex items-start space-x-4">
                     <img src="https://via.placeholder.com/50" alt="Patient Profile" class="w-16 h-16 rounded-full">
                     <div class="flex flex-col">
-                        <h2 class="font-bold">Doctor</h2>
-                        <p class="text-lg font-semibold">{{ diagnosis.id_dokter.nama }}</p>
-                        <p class="text-gray-500 text-sm">{{ diagnosis.id_dokter.spesialis }}</p>
+                        <h2 class="font-bold">Doctor Name</h2>
+                        <p class="text-lg font-semibold">dr. {{ booking.dokter.user.full_name }}</p>
+                        <p class="text-gray-500 text-sm">Spesialis {{ booking.dokter.speciality }}</p>
                     </div>
                 </div>
             </div>
 
-            <div>
-                <h3 class="font-bold">Diagnostic</h3>
-                <p class="text-gray-700">{{ diagnosis.diagnosis }}</p>
+            <div class="space-y-2 border-b pb-4">
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <p class="text-gray-500 text-sm">Diagnostic disease</p>
+                        <p class="font-semibold">{{ medical_record.disease }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Examination Summary</p>
+                        <p class="font-semibold">{{ medical_record.summary }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Treatment</p>
+                        <p class="font-semibold">{{ medical_record.treatment }}</p>
+                    </div>
+                </div>
             </div>
-            <div>
-                <h3 class="font-bold">Examination Summary</h3>
-                <p class="text-gray-700">{{ diagnosis.ringkasan_pemeriksaan }}</p>
-            </div>
-            <div>
-                <h3 class="font-bold">Treatment Plan</h3>
-                <p class="text-gray-700">{{ diagnosis.rencana_perawatan }}</p>
-            </div>
-            <div>
-                <h3 class="font-bold">Prescribed Medications</h3>
-                <ul class="list-disc list-inside text-gray-700">
+
+            <div class="space-y-2 border-b pb-4">
+                <p class="text-gray-500 text-sm">Prescribed Medications</p>
+                <p class="font-semibold">Obat</p>
+                <ul class="list-disc list-inside font-semibold text-gray-700">
                     {% for obat in diagnosis.resep_obat.all %}
                     <li>{{ obat.nama }} ({{ obat.jenis }})</li>
                     {% endfor %}
                 </ul>
             </div>
+
+            <!-- Details -->
+            <div class="space-y-2 pb-4">
+                <div class="text-center grid grid-cols-3 gap-4">
+                    <div>
+                        <p class="text-gray-500 text-sm">Created on</p>
+                        <p class="font-semibold">{{ booking.tanggal }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Medical Number</p>
+                        <p class="font-semibold">MDC{{ booking.id }}{{ booking.nomor_antrian }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Booking ID</p>
+                        <p class="font-semibold">ID00{{ booking.id }}</p>
+                    </div>
+                </div>
+            </div>
+
             <a href="#"
                 class="bg-[#DBE8FF] text-[#4182F9] px-4 py-2 rounded-lg font-semibold hover:bg-[#79A9FF] transition mt-4 block text-center">
                 Redeem Prescription
@@ -74,4 +95,4 @@
     </div>
 </body>
 
-</html>
+{% endblock %}

@@ -5,9 +5,10 @@
 
 {% block content %}
 
-<body class="bg-[#FFFFFF] p-6">
+<body class="bg-[#FFFFFF]">
     <div class="max-w-2xl mx-auto space-y-4">
         {% if booking_list %}
+        <h1 class="text-2xl font-bold text-[#10217D] text-center mb-6">Transaction History</h1>
         {% for booking in booking_list %}
         <div class="bg-[#DDF2F4] shadow-lg rounded-lg p-4 flex items-center justify-between">
             <div class="flex items-center space-x-4">

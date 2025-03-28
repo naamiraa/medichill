@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'booking',
     'userprofile',
+    'dashboard_dokter',
     'dashboard_pasien',
 ]
 
