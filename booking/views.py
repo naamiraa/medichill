@@ -116,6 +116,12 @@ def create_booking(request, pk):
                 'message': 'Anda belum memiliki profil pasien'
             }, status=400)
         
+        if Booking.objects.filter(dokter=doctor, pasien=pasien, status='Menunggu').exists():
+            return JsonResponse({
+                'success': False,
+                'message': f'Anda sudah memiliki jadwal dengan dr. {doctor.name}'
+            }, status=400)
+
         # Check for existing booking in this time slot
         if Booking.objects.filter(dokter=doctor, tanggal=tanggal, jam=jam_str).exists():
             return JsonResponse({'success': False, 'message': 'Slot waktu sudah dipesan'}, status=400)
