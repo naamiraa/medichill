@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'userprofile',
     'dashboard_dokter',
     'dashboard_pasien',
+    'chat',
 ]
 
 AUTH_USER_MODEL = 'userprofile.CustomUser'
