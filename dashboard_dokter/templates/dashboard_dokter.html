@@ -134,16 +134,46 @@
             color: #10217D;
         }
 
+        .chat-button {
+            background-color: #10217D;
+            color: white;
+            width: 65px;  
+            height: 26px;     
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            border: none;
+            transition: background-color 0.3s, transform 0.2s;
+            cursor: pointer;
+            text-align: center;
+        }
+        .chat-button:hover {
+            background-color: #0b1664;
+            transform: translateY(-1px);
+        }
+        .button-container {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            margin-left: auto;
+            margin-right: 0;
+        }
+
         .details-link {
             color: #10217D;
             text-decoration: none;
-            font-weight: bold;
-            transition: color 0.3s;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: background-color 0.3s, color 0.3s;
         }
 
         .details-link:hover {
+            background-color: #dbeafe;
             color: #004ecb;
-            text-decoration: underline;
         }
 
         .appointment-card .status-container {
@@ -171,7 +201,7 @@
 <body>
 
 
-    <h2 class="dashboard-title">DAFTAR PASIEN</h2>
+    <h2 class="dashboard-title">Appointment History</h2>
     
     <div class="appointments">
         {% for item in bookings %}
@@ -188,7 +218,6 @@
                     </div>
                 </div>
                 
-                <!-- Status dipindah ke tengah -->
                 <div class="status-container">
                     {% if form_status == 'Selesai' %}
                         <div class="status-finished">
@@ -202,7 +231,17 @@
                 </div>
             
                 <!-- Link di kanan -->
-                <a href="{% url 'appointment_detail' booking.id %}" class="details-link">See Details</a>
+                <div class="button-container">
+                    {% if booking.status == 'Menunggu' %}
+                        <a href="{% url 'chat_view' booking.id %}" class="chat-button">Chat</a>
+                    {% else %}
+                        <!-- Tampilkan tombol yang berbeda atau disabled kalau status bukan 'Menunggu' -->
+                        <a href="{% url 'chat_view' booking.id %}" class="chat-button" style="background-color: #9ca3af;">View Chat</a>
+                    {% endif %}
+
+                    <a href="{% url 'appointment_detail' booking.id %}" class="details-link">See Details</a>
+                </div>
+                
             </div>
             {% endwith %}
         {% empty %}
