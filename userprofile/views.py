@@ -19,7 +19,6 @@ def doctor_register(request):
             user.user_type = 'doctor'
             user.save()
 
-            # Create DoctorProfile
             DoctorProfile.objects.create(
                 user=user,
                 speciality=form.cleaned_data.get('speciality'),
@@ -47,7 +46,6 @@ def register_view(request):
             user.user_type =  form.cleaned_data['user_type'] # Use email as username
             user.save()
             
-            # Create corresponding profile based on user type
             if user.user_type == 'patient':
                 PatientProfile.objects.create(user=user)
             elif user.user_type == 'doctor':
@@ -98,7 +96,6 @@ def login_view(request):
             if user is not None:
                 login(request, user)
                 
-                # Cek user_type untuk menentukan redirect
                 if user.user_type == 'patient':
                     return redirect('landing_booking')
                 elif user.user_type == 'doctor':
@@ -154,7 +151,6 @@ def profile_view(request):
 
 @login_required
 def edit_patient_profile(request):
-    """View untuk mengedit profil pasien"""
     patient_profile, created = PatientProfile.objects.get_or_create(user=request.user) 
 
     if request.method == 'POST':
@@ -179,7 +175,6 @@ def edit_patient_profile(request):
     
 @login_required
 def edit_doctor_profile(request):
-    """View untuk mengedit profil dokter"""
     doctor_profile, created = DoctorProfile.objects.get_or_create(user=request.user)  # Pastikan profil dokter ada
 
     if request.method == 'POST':

@@ -24,10 +24,17 @@
             </div>
             <div class="flex space-x-2">
                 {% if booking.status == 'Menunggu' %}
-                <button class="bg-[#10217D] text-white px-3 py-1 rounded-lg text-sm hover:bg-[#4153D5]">Chat</button>
+                <a href="{% url 'chat_view' booking.id %}">
+                    <button class="bg-[#10217D] text-white px-3 py-1 rounded-lg text-sm hover:bg-[#4153D5]">
+                        Chat
+                    </button>
+                </a>                
                 {% else %}
-                <button class="bg-[#B70000] text-white px-3 py-1 rounded-lg text-sm cursor-not-allowed"
-                    disabled>Closed</button>
+                <a href="{% url 'chat_view' booking.id %}">
+                    <button class="bg-gray-400 text-white px-3 py-1 rounded-lg text-sm hover:bg-gray-500">
+                        View Chat
+                    </button>
+                </a>                
                 {% endif %}
             </div>
         </div>
