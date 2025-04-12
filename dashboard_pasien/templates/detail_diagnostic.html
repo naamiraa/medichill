@@ -23,7 +23,7 @@
             <div class="grid grid-cols-2 gap-4 border-b pb-4">
                 <!-- Patient Card -->
                 <div class="p-6 flex items-start space-x-4">
-                    <img src="https://via.placeholder.com/50" alt="Patient Profile" class="w-16 h-16 rounded-full">
+                    <img src="{{ booking.pasien.user.gambar }}" alt="Patient Profile" class="w-16 h-16 rounded-full">
                     <div class="flex flex-col">
                         <h2 class="font-bold">Patient Name</h2>
                         <p class="text-lg font-semibold">{{ booking.pasien.user.full_name }}</p>
@@ -33,7 +33,7 @@
 
                 <!-- Doctor Card -->
                 <div class="p-6 flex items-start space-x-4">
-                    <img src="https://via.placeholder.com/50" alt="Patient Profile" class="w-16 h-16 rounded-full">
+                    <img src="{{ booking.dokter.user.gambar }}" alt="Patient Profile" class="w-16 h-16 rounded-full">
                     <div class="flex flex-col">
                         <h2 class="font-bold">Doctor Name</h2>
                         <p class="text-lg font-semibold">dr. {{ booking.dokter.user.full_name }}</p>
