@@ -241,6 +241,7 @@
 <body>
     <form id="bookingForm" method="POST" action="{% url 'create_book' pk=dokter.pk %}">
         {% csrf_token %}
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
         <input type="hidden" name="dokter_id" value="{{ dokter.id }}">
         <input type="hidden" id="selectedDate" name="tanggal">
         <input type="hidden" id="selectedTime" name="jam">

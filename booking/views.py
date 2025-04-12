@@ -1,16 +1,14 @@
 from datetime import datetime, timedelta
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.csrf import csrf_exempt
 from django.contrib import messages
 from django.http import JsonResponse
 import logging
-import json
-
 from userprofile.models import DoctorProfile, PatientProfile
 from .models import Booking
+from django.views.decorators.csrf import csrf_protect
+
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +72,7 @@ def info_booking(request, pk):
     
     return render(request, 'info_booking.html', context)
 
-@csrf_exempt
+@csrf_protect
 @login_required
 def create_booking(request, pk):
     if request.method != 'POST':
@@ -99,27 +97,12 @@ def create_booking(request, pk):
                 'message': f'Doctor is not available on {selected_day}. Available days: {", ".join(doctor.practice_days)}'
             }, status=400)
         
-        # Check if booking time is within doctor's working hours
-        if doctor.start_time and doctor.end_time:
-            if jam < doctor.start_time or jam >= doctor.end_time:
-                return JsonResponse({
-                    'success': False,
-                    'message': f'Waktu booking harus antara {doctor.start_time.strftime("%H:%M")} - {doctor.end_time.strftime("%H:%M")}'
-                }, status=400)
-        
-        # Get patient profile
-        try:
-            pasien = PatientProfile.objects.get(user=request.user)
-        except PatientProfile.DoesNotExist:
-            return JsonResponse({
-                'success': False, 
-                'message': 'Anda belum memiliki profil pasien'
-            }, status=400)
+        pasien = PatientProfile.objects.get(user=request.user)
         
         if Booking.objects.filter(dokter=doctor, pasien=pasien, status='Menunggu').exists():
             return JsonResponse({
                 'success': False,
-                'message': f'Anda sudah memiliki jadwal dengan dr. {doctor.name}'
+                'message': f'Anda sudah memiliki jadwal dengan dr. {doctor.user.full_name}'
             }, status=400)
 
         # Check for existing booking in this time slot
@@ -144,100 +127,5 @@ def create_booking(request, pk):
         })
     except Exception as e:
         logger.error(f"Booking error: {str(e)}", exc_info=True)
-        return JsonResponse({'success': False, 'message': 'Terjadi kesalahan pada server'}, status=500)
+        return JsonResponse({'success': False, 'message': 'Terjadi kesalahan dalam pembuatan jadwal booking'}, status=400)
     
-
-# # Doctor Authentication
-# def doctor_register(request):
-#     if request.method == 'POST':
-#         form = DoctorRegistrationForm(request.POST)
-#         if form.is_valid():
-#             user = form.save(commit=False)
-#             user.is_doctor = True
-#             user.save()
-            
-#             doctor = DoctorProfile.objects.create(
-#                 user=user,
-#                 email=form.cleaned_data['email'],
-#                 full_name=form.cleaned_data['full_name'],
-#                 medical_license=form.cleaned_data['medical_license'],
-#                 specialty=form.cleaned_data['specialty'],
-#                 age=form.cleaned_data['age'],
-#                 start_time=form.cleaned_data['default_start_time'],
-#                 end_time=form.cleaned_data['default_end_time'],
-#                 practice_days=form.cleaned_data['practice_days']
-#             )
-            
-#             messages.success(request, 'Registrasi berhasil! Silakan login.')
-#             return redirect('doctor_login')
-#     else:
-#         form = DoctorRegistrationForm()
-#     return render(request, 'auth/doctor_register.html', {'form': form})
-
-# def doctor_login(request):
-#     if request.method == 'POST':
-#         form = DoctorLoginForm(data=request.POST)
-#         if form.is_valid():
-#             login(request, form.get_user())
-#             return redirect('doctor_dashboard')
-#     else:
-#         form = DoctorLoginForm()
-#     return render(request, 'auth/doctor_login.html', {'form': form})
-
-# # Patient Authentication
-# def patient_register(request):
-#     if request.method == 'POST':
-#         form = PatientRegistrationForm(request.POST, request.FILES)
-#         if form.is_valid():
-#             user = form.save(commit=False)
-#             user.is_patient = True
-#             user.save()
-            
-#             PatientProfile.objects.create(
-#                 user=user,
-#                 email=form.cleaned_data['email'],
-#                 full_name=form.cleaned_data['full_name'],
-#                 gender=form.cleaned_data['gender'],
-#                 age=form.cleaned_data['age'],
-#                 phone_number=form.cleaned_data['phone_number'],
-#                 medical_info=form.cleaned_data['medical_info'],
-#                 height=form.cleaned_data['height'],
-#                 weight=form.cleaned_data['weight'],
-#                 nick_name=form.cleaned_data['nick_name']
-#             )
-            
-#             messages.success(request, 'Registrasi berhasil! Silakan login.')
-#             return redirect('patient_login')
-#     else:
-#         form = PatientRegistrationForm()
-#     return render(request, 'auth/patient_register.html', {'form': form})
-
-# def patient_login(request):
-#     if request.method == 'POST':
-#         form = PatientLoginForm(request, data=request.POST)
-#         if form.is_valid():
-#             login(request, form.get_user())
-#             return redirect('landing_booking')
-#     else:
-#         form = PatientLoginForm()
-#     return render(request, 'auth/patient_login.html', {'form': form})
-
-# # Logout View
-# @login_required
-# def custom_logout(request):
-#     logout(request)
-#     messages.success(request, 'Anda telah logout.')
-#     return redirect('home')
-
-# # Dashboard Views
-# @login_required
-# def doctor_dashboard(request):
-#     if not request.user.is_doctor:
-#         return redirect('home')
-#     return render(request, 'doctor/dashboard.html')
-
-# @login_required
-# def patient_dashboard(request):
-#     if not request.user.is_patient:
-#         return redirect('home')
-#     return render(request, 'patient/dashboard.html')
