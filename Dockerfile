@@ -3,4 +3,6 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY . .
-CMD ["gunicorn", "-b", "0.0.0.0:8000", "app.wsgi:application"]
+EXPOSE 8000
+CMD ["gunicorn", "-b", "0.0.0.0:8000", "medichill_project.wsgi:application"]
+

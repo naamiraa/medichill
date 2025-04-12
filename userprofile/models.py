@@ -52,17 +52,11 @@ class DoctorProfile(models.Model):
     end_time = models.TimeField(blank=True, null=True)
 
     def get_formatted_practice_days(self):
-        """
-        Returns practice days as a formatted string
-        """
         day_order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
         sorted_days = sorted(self.practice_days, key=lambda x: day_order.index(x))
         return ', '.join(sorted_days)
 
     def get_formatted_practice_hours(self):
-        """
-        Returns practice hours in HH:MM format
-        """
         if self.start_time and self.end_time:
             return f"{self.start_time.strftime('%H:%M')} - {self.end_time.strftime('%H:%M')}"
         return ""

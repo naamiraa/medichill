@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-ybj_h48oa2c9z+42c5am5hb@0g^ak2(9&xv8^zivy&(u2p_t#l
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "kelompok-59-medichill.pkpl.cs.ui.ac.id"]
 
 
 # Application definition
@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'userprofile',
     'dashboard_dokter',
     'dashboard_pasien',
+    'chat',
 ]
 
 AUTH_USER_MODEL = 'userprofile.CustomUser'
@@ -129,3 +130,26 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://kelompok-59-medichill.pkpl.cs.ui.ac.id'
+]
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'file': {
+            'level': 'WARNING',
+            'class': 'logging.FileHandler',
+            'filename': 'chat_module.log',
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['file'],
+            'level': 'WARNING',
+            'propagate': True,
+        },
+    },
+}

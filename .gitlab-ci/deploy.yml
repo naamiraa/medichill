@@ -8,7 +8,15 @@ deploy:
     - sh ./init_deployment.sh
     - sh ./generate_pods_env.sh
     - sh ./deploy.sh
-
   rules:
     - if: $CI_COMMIT_TAG
     - if: $IMAGE_VERSION
+
+migrate:
+  stage: deploy
+  image: python:3.9
+  script:
+    - pip install -r requirements.txt
+    - python manage.py migrate
+  only:
+    - tags
