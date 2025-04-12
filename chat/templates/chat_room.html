@@ -28,7 +28,11 @@
                 <p class="mb-2"><span class="font-bold">Disease:</span> {{ medical_record.disease }}</p>
                 <p class="mb-2"><span class="font-bold">Summary:</span> {{ medical_record.summary }}</p>
                 <p class="mb-2"><span class="font-bold">Treatment:</span> {{ medical_record.treatment }}</p>
-                <a href="{% url 'dashboard_pasien:detail' booking.id %}" class="text-blue-600 hover:underline">View diagnosis details</a>
+                {% if request.user == booking.pasien.user %}
+                <a href="{% url 'dashboard_pasien:detail' booking.id %}" class="text-blue-600 hover:underline">
+                    View diagnosis details
+                </a>
+                {% endif %}
             </div>
         </div>
         {% endif %}
