@@ -87,10 +87,16 @@
                 </div>
             </div>
 
-            <a href="#"
-                class="bg-[#DBE8FF] text-[#4182F9] px-4 py-2 rounded-lg font-semibold hover:bg-[#79A9FF] transition mt-4 block text-center">
-                Redeem Prescription
-            </a>
+            <form action="http://localhost:8002/get_cart/" method="GET" target="_blank" class="mt-4 block text-center">
+                <input type="hidden" name="booking_id" value="{{ booking.id }}">
+                <input type="hidden" name="pasien_id" value="{{ booking.pasien.id }}">
+                <input type="hidden" name="dokter_id" value="{{ booking.dokter.id }}">
+            
+                <button type="submit"
+                    class="bg-[#DBE8FF] text-[#4182F9] px-4 py-2 rounded-lg font-semibold hover:bg-[#79A9FF] transition w-full">
+                    Redeem Prescription
+                </button>
+            </form>
         </div>
     </div>
 </body>
