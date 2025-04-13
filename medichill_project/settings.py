@@ -93,7 +93,7 @@ DATABASES = {
         'USER': os.environ.get('DB_USERNAME'),
         'PASSWORD': os.environ.get('DB_PASSWORD'),
         'HOST': os.environ.get('DB_HOST'),
-        'PORT': int(os.environ.get('DB_PORT', 5432))
+        'PORT': os.getenv('DB_PORT'),
     }
 }
 
