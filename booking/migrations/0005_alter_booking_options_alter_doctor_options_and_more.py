@@ -26,10 +26,6 @@ class Migration(migrations.Migration):
             options={'ordering': ['full_name'], 'verbose_name': 'Patient', 'verbose_name_plural': 'Patients'},
         ),
         migrations.AlterModelOptions(
-            name='practiceschedule',
-            options={'ordering': ['day', 'start_time'], 'verbose_name': 'Practice Schedule', 'verbose_name_plural': 'Practice Schedules'},
-        ),
-        migrations.AlterModelOptions(
             name='user',
             options={'verbose_name': 'User', 'verbose_name_plural': 'Users'},
         ),

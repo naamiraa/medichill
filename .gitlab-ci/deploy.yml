@@ -21,6 +21,8 @@ migrate:
     # Lalu jalankan migrasi problematik dengan force
     - python manage.py migrate booking 0004 --fake
     # Terakhir jalankan semua migrasi lainnya
+    - python manage.py migrate booking 0005 --fake
+    - python manage.py migrate booking 0006 --fake
     - python manage.py migrate
   only:
     - tags
