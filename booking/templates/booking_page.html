@@ -46,6 +46,7 @@
             font-size: 14px;
             outline: none;
             margin: 0 auto 20px;
+            margin-top: 60px;
             display: block;
         }
         
@@ -172,8 +173,7 @@
             {% for doctor in doctors %}
             <div class="doctor-card">
                 <div class="doctor-photo-container">
-                    <img src="{% if doctor.user.gambar %}{{ doctor.user.gambar.url }}{% else %}https://leman-clinic.ch/wp-content/uploads/2018/11/02.jpg{% endif %}" 
-                         alt="{{ doctor.user.full_name }}" class="doctor-photo">
+                    <img src="{{ doctor.user.gambar }}" alt="{{ doctor.user.full_name }}" class="doctor-photo">
                 </div>
                 <div class="doctor-info">
                     <div class="doctor-name">dr. {{ doctor.user.full_name }}</div>

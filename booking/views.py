@@ -1,16 +1,14 @@
 from datetime import datetime, timedelta
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.csrf import csrf_exempt
 from django.contrib import messages
 from django.http import JsonResponse
 import logging
-import json
-
 from userprofile.models import DoctorProfile, PatientProfile
 from .models import Booking
+from django.views.decorators.csrf import csrf_protect
+
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +39,7 @@ def info_booking(request, pk):
     booked_slots = Booking.objects.filter(dokter=doctor, tanggal=today).values_list('jam', flat=True)
     
     context = {
+        'gambar': doctor.user.gambar,
         'dokter': doctor,
         'nama_dokter': doctor.user.full_name,
         'spesialisasi': doctor.speciality,
@@ -74,170 +73,104 @@ def info_booking(request, pk):
     
     return render(request, 'info_booking.html', context)
 
-@csrf_exempt
+@csrf_protect
 @login_required
 def create_booking(request, pk):
     if request.method != 'POST':
-        return JsonResponse({'success': False, 'message': 'Invalid method'}, status=405)
+        return JsonResponse({'success': False, 'message': 'Invalid request method'}, status=405)
     
     try:
-        tanggal_str = request.POST.get('tanggal')
-        jam_str = request.POST.get('jam')
-        if not all([tanggal_str, jam_str]):
-            return JsonResponse({'success': False, 'message': 'Tanggal dan jam harus diisi'}, status=400)
+        # Input validation
+        date_str = request.POST.get('tanggal')
+        time_str = request.POST.get('jam')
+        if not all([date_str, time_str]):
+            return JsonResponse({'success': False, 'message': 'Date and time are required'}, status=400)
         
-        tanggal = datetime.strptime(tanggal_str, '%Y-%m-%d').date()
-        jam = datetime.strptime(jam_str, '%H:%M').time()
+        try:
+            booking_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+            booking_time = datetime.strptime(time_str, '%H:%M').time()
+        except ValueError:
+            return JsonResponse({'success': False, 'message': 'Invalid date/time format'}, status=400)
         
         doctor = get_object_or_404(DoctorProfile, pk=pk)
         
-        # Check if the selected date is one of the doctor's working days
-        selected_day = tanggal.strftime('%A')  # Gets the day name (e.g., 'Monday')
-        if selected_day not in doctor.practice_days:
-            return JsonResponse({
-                'success': False,
-                'message': f'Doctor is not available on {selected_day}. Available days: {", ".join(doctor.practice_days)}'
-            }, status=400)
-        
-        # Check if booking time is within doctor's working hours
-        if doctor.start_time and doctor.end_time:
-            if jam < doctor.start_time or jam >= doctor.end_time:
-                return JsonResponse({
-                    'success': False,
-                    'message': f'Waktu booking harus antara {doctor.start_time.strftime("%H:%M")} - {doctor.end_time.strftime("%H:%M")}'
-                }, status=400)
-        
-        # Get patient profile
-        try:
-            pasien = PatientProfile.objects.get(user=request.user)
-        except PatientProfile.DoesNotExist:
+        # Prevent doctor self-booking
+        if request.user == doctor.user:
             return JsonResponse({
                 'success': False, 
-                'message': 'Anda belum memiliki profil pasien'
+                'message': 'Doctors cannot book appointments with themselves'
             }, status=400)
         
-        if Booking.objects.filter(dokter=doctor, pasien=pasien, status='Menunggu').exists():
+        # Get or create patient profile
+        try:
+            patient = PatientProfile.objects.get(user=request.user)
+        except PatientProfile.DoesNotExist:
             return JsonResponse({
                 'success': False,
-                'message': f'Anda sudah memiliki jadwal dengan dr. {doctor.name}'
+                'message': 'Complete your patient profile before booking'
             }, status=400)
-
-        # Check for existing booking in this time slot
-        if Booking.objects.filter(dokter=doctor, tanggal=tanggal, jam=jam_str).exists():
-            return JsonResponse({'success': False, 'message': 'Slot waktu sudah dipesan'}, status=400)
         
-        # Create the booking
+        # Check for existing pending bookings with same doctor
+        if Booking.objects.filter(dokter=doctor, pasien=patient, status='Menunggu').exists():
+            return JsonResponse({
+                'success': False,
+                'message': f'You already have a pending appointment with Dr. {doctor.user.full_name}'
+            }, status=400)
+        
+        # Check date is not in past
+        if booking_date < timezone.now().date():
+            return JsonResponse({
+                'success': False,
+                'message': 'Cannot book appointments in the past'
+            }, status=400)
+        
+        # Check day availability
+        booking_day = booking_date.strftime('%A')
+        if booking_day not in doctor.practice_days:
+            return JsonResponse({
+                'success': False,
+                'message': f'Dr. {doctor.user.full_name} is not available on {booking_day}s'
+            }, status=400)
+        
+        # Check time slot availability
+        if Booking.objects.filter(dokter=doctor, tanggal=booking_date, jam=time_str).exists():
+            return JsonResponse({
+                'success': False, 
+                'message': 'This time slot is already booked'
+            }, status=400)
+        
+        # Validate time is within doctor's working hours
+        slot_start = datetime.combine(booking_date, doctor.start_time)
+        slot_end = datetime.combine(booking_date, doctor.end_time)
+        selected_slot = datetime.combine(booking_date, booking_time)
+        
+        if not (slot_start <= selected_slot < slot_end):
+            return JsonResponse({
+                'success': False,
+                'message': f'Please select a time between {doctor.start_time.strftime("%H:%M")} and {doctor.end_time.strftime("%H:%M")}'
+            }, status=400)
+        
+        # Create booking
         booking = Booking.objects.create(
             dokter=doctor,
-            pasien=pasien,
-            tanggal=tanggal,
-            jam=jam_str,
+            pasien=patient,
+            tanggal=booking_date,
+            jam=time_str,
             status='Menunggu'
         )
         
         return JsonResponse({
             'success': True,
             'booking_id': booking.id,
-            'nomor_antrian': booking.nomor_antrian,
-            'jam_display': f"{jam.strftime('%H:%M')} - {(datetime.combine(tanggal, jam) + timedelta(minutes=30)).time().strftime('%H:%M')}",
-            'dokter_name': doctor.user.full_name
+            'queue_number': booking.nomor_antrian,
+            'time_slot': f"{time_str} - {(selected_slot + timedelta(minutes=30)).time().strftime('%H:%M')}",
+            'doctor_name': doctor.user.full_name,
+            'message': 'Appointment booked successfully'
         })
+        
     except Exception as e:
         logger.error(f"Booking error: {str(e)}", exc_info=True)
-        return JsonResponse({'success': False, 'message': 'Terjadi kesalahan pada server'}, status=500)
-    
-
-# # Doctor Authentication
-# def doctor_register(request):
-#     if request.method == 'POST':
-#         form = DoctorRegistrationForm(request.POST)
-#         if form.is_valid():
-#             user = form.save(commit=False)
-#             user.is_doctor = True
-#             user.save()
-            
-#             doctor = DoctorProfile.objects.create(
-#                 user=user,
-#                 email=form.cleaned_data['email'],
-#                 full_name=form.cleaned_data['full_name'],
-#                 medical_license=form.cleaned_data['medical_license'],
-#                 specialty=form.cleaned_data['specialty'],
-#                 age=form.cleaned_data['age'],
-#                 start_time=form.cleaned_data['default_start_time'],
-#                 end_time=form.cleaned_data['default_end_time'],
-#                 practice_days=form.cleaned_data['practice_days']
-#             )
-            
-#             messages.success(request, 'Registrasi berhasil! Silakan login.')
-#             return redirect('doctor_login')
-#     else:
-#         form = DoctorRegistrationForm()
-#     return render(request, 'auth/doctor_register.html', {'form': form})
-
-# def doctor_login(request):
-#     if request.method == 'POST':
-#         form = DoctorLoginForm(data=request.POST)
-#         if form.is_valid():
-#             login(request, form.get_user())
-#             return redirect('doctor_dashboard')
-#     else:
-#         form = DoctorLoginForm()
-#     return render(request, 'auth/doctor_login.html', {'form': form})
-
-# # Patient Authentication
-# def patient_register(request):
-#     if request.method == 'POST':
-#         form = PatientRegistrationForm(request.POST, request.FILES)
-#         if form.is_valid():
-#             user = form.save(commit=False)
-#             user.is_patient = True
-#             user.save()
-            
-#             PatientProfile.objects.create(
-#                 user=user,
-#                 email=form.cleaned_data['email'],
-#                 full_name=form.cleaned_data['full_name'],
-#                 gender=form.cleaned_data['gender'],
-#                 age=form.cleaned_data['age'],
-#                 phone_number=form.cleaned_data['phone_number'],
-#                 medical_info=form.cleaned_data['medical_info'],
-#                 height=form.cleaned_data['height'],
-#                 weight=form.cleaned_data['weight'],
-#                 nick_name=form.cleaned_data['nick_name']
-#             )
-            
-#             messages.success(request, 'Registrasi berhasil! Silakan login.')
-#             return redirect('patient_login')
-#     else:
-#         form = PatientRegistrationForm()
-#     return render(request, 'auth/patient_register.html', {'form': form})
-
-# def patient_login(request):
-#     if request.method == 'POST':
-#         form = PatientLoginForm(request, data=request.POST)
-#         if form.is_valid():
-#             login(request, form.get_user())
-#             return redirect('landing_booking')
-#     else:
-#         form = PatientLoginForm()
-#     return render(request, 'auth/patient_login.html', {'form': form})
-
-# # Logout View
-# @login_required
-# def custom_logout(request):
-#     logout(request)
-#     messages.success(request, 'Anda telah logout.')
-#     return redirect('home')
-
-# # Dashboard Views
-# @login_required
-# def doctor_dashboard(request):
-#     if not request.user.is_doctor:
-#         return redirect('home')
-#     return render(request, 'doctor/dashboard.html')
-
-# @login_required
-# def patient_dashboard(request):
-#     if not request.user.is_patient:
-#         return redirect('home')
-#     return render(request, 'patient/dashboard.html')
+        return JsonResponse({
+            'success': False, 
+            'message': 'An error occurred while processing your booking'
+        }, status=400)
