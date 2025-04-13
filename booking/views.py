@@ -111,7 +111,7 @@ def create_booking(request, pk):
             }, status=400)
         
         # Check for existing pending bookings with same doctor
-        if Booking.objects.filter(dokter=doctor, pasien=patient, status='Pending').exists():
+        if Booking.objects.filter(dokter=doctor, pasien=patient, status='Menunggu').exists():
             return JsonResponse({
                 'success': False,
                 'message': f'You already have a pending appointment with Dr. {doctor.user.full_name}'
@@ -156,7 +156,7 @@ def create_booking(request, pk):
             pasien=patient,
             tanggal=booking_date,
             jam=time_str,
-            status='Pending'
+            status='Menunggu'
         )
         
         return JsonResponse({

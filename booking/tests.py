@@ -96,7 +96,7 @@ class BookingTestCase(TestCase):
             pasien=self.patient_profile,
             tanggal=next_monday,
             jam='09:00',
-            status='Pending'
+            status='Menunggu'
         )
         
         self.client.login(username='testpatient@gmail.com', password='Testpass123')
@@ -141,7 +141,7 @@ class BookingTestCase(TestCase):
             pasien=PatientProfile.objects.get(user=other_patient),
             tanggal=next_monday,
             jam='09:00',
-            status='Pending'
+            status='Menunggu'
         )
         
         # Test patient tries to book same slot
