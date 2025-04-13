@@ -249,8 +249,8 @@
     
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: 10px;">
         <div style="display: flex; align-items: center; gap: 15px;">
-            <img src="{% if dokter.user.gambar %}{{ dokter.user.gambar.url }}{% else %}https://leman-clinic.ch/wp-content/uploads/2018/11/02.jpg{% endif %}" 
-               alt="Dr. {{ nama_dokter }}"
+            <img src="{{ gambar }}"
+               alt="dr. {{ doctor.nama_dokter }}"
                style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #3498db;">
           <div>
             <h1 style="margin: 0; color: #2c3e50;">dr. {{ nama_dokter }}</h1>
