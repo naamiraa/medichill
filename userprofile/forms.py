@@ -62,7 +62,13 @@ class UserLoginForm(forms.Form):
         widget=forms.PasswordInput(attrs={'class': 'w-full p-3 border rounded-lg mt-1', 'placeholder': 'Enter your password'}),
         required=True
     )
+    remember_me = forms.BooleanField(required=False)
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['email'].required = True
+        self.fields['password'].required = True
+        
 class UserUpdateForm(forms.ModelForm):
     class Meta:
         model = CustomUser

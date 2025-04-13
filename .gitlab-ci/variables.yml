@@ -16,3 +16,8 @@ variables:
   # App Variables, you can add your own variables here
   # App variables must have the prefix "PODS_"
   PODS_TEST: tests
+  PODS_DB_NAME: $DB_NAME  # Ambil dari CI/CD secret variable
+  PODS_DB_USERNAME: $DB_USERNAME  # Ambil dari CI/CD secret variable
+  PODS_DB_PASSWORD: $DB_PASSWORD  # Ambil dari CI/CD secret variable
+  PODS_DB_HOST: $DB_HOST  # Ambil dari CI/CD secret variable
+  PODS_DB_PORT: $DB_PORT  # Ambil dari CI/CD secret variable

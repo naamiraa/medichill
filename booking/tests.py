@@ -1,3 +1,341 @@
-from django.test import TestCase
+from django.test import TestCase, Client
+from django.urls import reverse
+from django.contrib.auth import get_user_model
+from userprofile.models import DoctorProfile, PatientProfile, CustomUser
+from booking.models import Booking
+from datetime import time, timedelta, datetime
+from django.utils import timezone
+from unittest.mock import patch
+from django.core import mail
+from django.test import override_settings
+from django.middleware.csrf import get_token
 
-# Create your tests here.
+User = get_user_model()
+
+class BookingTestCase(TestCase):
+    def setUp(self):
+        self.client = Client()
+        
+        # Create users with proper CustomUser fields
+        self.user_patient = CustomUser.objects.create_user(
+            username='testpatient@gmail.com',
+            password='Testpass123',
+            user_type='patient',
+            phone_number='08123456789',
+            full_name='Test Patient'
+        )
+        
+        self.user_doctor = CustomUser.objects.create_user(
+            username='testdoctor@gmail.com',
+            password='Testpass123',
+            user_type='doctor',
+            phone_number='08123456780',
+            full_name='dr. Test Doctor'
+        )
+
+        self.doctor_profile = DoctorProfile.objects.create(
+            user=self.user_doctor,
+            speciality='General',
+            medical_practice_license='1234567890123456',
+            practice_days=['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+            start_time=time(9, 0),
+            end_time=time(12, 0),
+            age=40
+        )
+        
+        self.patient_profile = PatientProfile.objects.create(
+            user=self.user_patient,
+            gender='male',
+            age=25,
+            height=170.5,
+            weight=65.5,
+            nickname='Test'
+        )
+
+    def test_info_booking_page(self):
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        response = self.client.get(reverse('info_book', kwargs={'pk': self.doctor_profile.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'info_booking.html')
+
+    def test_create_booking_success(self):
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        
+        # Calculate next Monday
+        today = timezone.now().date()
+        days_until_monday = (0 - today.weekday()) % 7  # 0=Monday
+        next_monday = today + timedelta(days=days_until_monday)
+        
+        response = self.client.post(
+            reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+            data={
+                'tanggal': next_monday.strftime('%Y-%m-%d'),
+                'jam': '09:00'
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+        booking = Booking.objects.first()
+        self.assertJSONEqual(str(response.content, encoding='utf8'), {
+            'success': True,
+            'booking_id': booking.id,
+            'queue_number': booking.nomor_antrian,
+            'time_slot': '09:00 - 09:30',
+            'doctor_name': self.user_doctor.full_name,
+            'message': 'Appointment booked successfully'
+        })
+
+    def test_create_booking_failed_slot_taken(self):
+        # Use next Monday
+        today = timezone.now().date()
+        days_until_monday = (0 - today.weekday()) % 7
+        next_monday = today + timedelta(days=days_until_monday)
+        
+        # Create initial booking
+        Booking.objects.create(
+            dokter=self.doctor_profile,
+            pasien=self.patient_profile,
+            tanggal=next_monday,
+            jam='09:00',
+            status='Menunggu'
+        )
+        
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        response = self.client.post(
+            reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+            data={
+                'tanggal': next_monday.strftime('%Y-%m-%d'),
+                'jam': '09:00'
+            }
+        )
+        
+        self.assertEqual(response.status_code, 400)
+        response_data = response.json()
+        self.assertIn('You already have a pending appointment', response_data['message'])
+
+    def test_create_booking_failed_slot_taken_by_other_user(self):
+        # Use next Monday
+        today = timezone.now().date()
+        days_until_monday = (0 - today.weekday()) % 7
+        next_monday = today + timedelta(days=days_until_monday)
+        
+        # Create another patient
+        other_patient = CustomUser.objects.create_user(
+            username='otherpatient@gmail.com',
+            password='Testpass123',
+            user_type='patient',
+            phone_number='08123456777',
+            full_name='Other Patient'
+        )
+        PatientProfile.objects.create(
+            user=other_patient,
+            gender='male',
+            age=30,
+            height=175.0,
+            weight=70.0,
+            nickname='Other'
+        )
+        
+        # Create booking by other patient
+        Booking.objects.create(
+            dokter=self.doctor_profile,
+            pasien=PatientProfile.objects.get(user=other_patient),
+            tanggal=next_monday,
+            jam='09:00',
+            status='Menunggu'
+        )
+        
+        # Test patient tries to book same slot
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        response = self.client.post(
+            reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+            data={
+                'tanggal': next_monday.strftime('%Y-%m-%d'),
+                'jam': '09:00'
+            }
+        )
+        
+        self.assertEqual(response.status_code, 400)
+        response_data = response.json()
+        self.assertIn('This time slot is already booked', response_data['message'])
+
+    def test_create_booking_on_wrong_day(self):
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        # Calculate next Sunday
+        today = timezone.now().date()
+        days_until_sunday = (6 - today.weekday()) % 7
+        next_sunday = today + timedelta(days=days_until_sunday)
+        
+        response = self.client.post(
+            reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+            data={
+                'tanggal': next_sunday.strftime('%Y-%m-%d'),
+                'jam': '09:00'
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Doctor is not available on Sunday', response.json()['message'])
+
+    def test_booking_requires_login(self):
+        today = timezone.now().date()
+        response = self.client.post(
+            reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+            data={'tanggal': today.strftime('%Y-%m-%d'), 'jam': '10:00'}
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/login', response.url)
+    
+    def test_booking_patient_is_always_current_user(self):
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        # Use next Monday
+        today = timezone.now().date()
+        days_until_monday = (0 - today.weekday()) % 7
+        next_monday = today + timedelta(days=days_until_monday)
+        
+        response = self.client.post(
+            reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+            data={
+                'tanggal': next_monday.strftime('%Y-%m-%d'),
+                'jam': '10:00'
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+        
+        booking = Booking.objects.get(dokter=self.doctor_profile, tanggal=next_monday, jam='10:00')
+        self.assertEqual(booking.pasien, self.patient_profile)
+
+    def test_create_booking_missing_fields(self):
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        response = self.client.post(
+            reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+            data={
+                'tanggal': '',  # Missing date
+                'jam': '09:00'
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Date and time are required', response.json()['message'])
+
+    def test_create_booking_invalid_method(self):
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        response = self.client.get(reverse('create_book', kwargs={'pk': self.doctor_profile.pk}))
+        self.assertEqual(response.status_code, 405)
+        self.assertIn('Invalid request method', response.json()['message'])
+
+    def test_create_booking_server_error(self):
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        with patch('booking.models.Booking.objects.create', side_effect=Exception('Test error')):
+            response = self.client.post(
+                reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+                data={'tanggal': '2023-01-01', 'jam': '09:00'}
+            )
+            self.assertEqual(response.status_code, 400)
+
+    def test_info_booking_ajax_request(self):
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        response = self.client.get(
+            reverse('info_book', kwargs={'pk': self.doctor_profile.pk}),
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+            data={'date': timezone.now().date().strftime('%Y-%m-%d')}
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_doctor_cannot_book_with_self(self):
+        self.client.login(username='testdoctor@gmail.com', password='Testpass123')
+        today = timezone.now().date()
+        response = self.client.post(
+            reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+            data={
+                'tanggal': today.strftime('%Y-%m-%d'),
+                'jam': '09:00'
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Doctors cannot book appointments with themselves', response.json().get('message', ''))
+
+    # Security tests
+    def test_password_storage_is_hashed(self):
+        user = CustomUser.objects.get(username='testpatient@gmail.com')
+        self.assertNotEqual(user.password, 'Testpass123')
+        self.assertTrue(user.password.startswith('pbkdf2_sha256$'))
+
+    def test_sql_injection_protection(self):
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        malicious_date = "2023-01-01' OR '1'='1"
+        response = self.client.post(
+            reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+            data={
+                'tanggal': malicious_date,
+                'jam': '09:00'
+            }
+        )
+        self.assertNotEqual(response.status_code, 500)
+        self.assertEqual(Booking.objects.count(), 0)
+
+    def test_brute_force_protection(self):
+        for _ in range(5):
+            response = self.client.post(
+                '/login',
+                {'username': 'testpatient@gmail.com', 'password': 'wrongpass'}
+            )
+        response = self.client.post(
+            '/login',
+            {'username': 'testpatient@gmail.com', 'password': 'Testpass123'}
+        )
+        self.assertNotEqual(response.status_code, 302)
+
+    def test_debug_mode_disabled_in_production(self):
+        with override_settings(DEBUG=False):
+            response = self.client.get(reverse('info_book', kwargs={'pk': self.doctor_profile.pk}))
+            self.assertNotIn('DEBUG = True', response.content.decode())
+            self.assertNotIn('django.db', response.content.decode())
+
+    def test_security_headers_present(self):
+        response = self.client.get(reverse('info_book', kwargs={'pk': self.doctor_profile.pk}))
+        self.assertEqual(response['X-Content-Type-Options'], 'nosniff')
+        self.assertEqual(response['X-Frame-Options'], 'DENY')
+
+    def test_session_fixation_protection(self):
+        session = self.client.session
+        session.save()
+        old_session_key = session.session_key
+        
+        self.client.login(username='testpatient@gmail.com', password='Testpass123')
+        new_session_key = self.client.session.session_key
+        
+        self.assertNotEqual(old_session_key, new_session_key)
+        self.assertIsNotNone(new_session_key)
+
+    def test_csrf_protection(self):
+        client = Client(enforce_csrf_checks=True)
+        
+        # Pertama, lakukan GET request untuk mendapatkan halaman dengan CSRF token
+        response = client.get(reverse('info_book', kwargs={'pk': self.doctor_profile.pk}))
+        
+        # Login user
+        client.login(username='testpatient@gmail.com', password='Testpass123')
+        
+        # Buat data untuk POST request
+        next_monday = timezone.now().date() + timedelta((0 - timezone.now().date().weekday()) % 7)
+        post_data = {
+            'tanggal': next_monday.strftime('%Y-%m-%d'),
+            'jam': '09:00'
+        }
+        
+        # Kirim POST request tanpa CSRF token
+        response = client.post(
+            reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
+            data=post_data
+        )
+        
+        # Verifikasi response
+        self.assertEqual(response.status_code, 403)
+        self.assertIn('CSRF', response.content.decode())
+
+    @override_settings(ADMINS=[('Admin', 'admin@example.com')])
+    def test_failed_login_logging(self):
+        mail.outbox = []
+        response = self.client.post(
+            '/login',
+            {'username': 'nonexistent@example.com', 'password': 'wrongpass'}
+        )
+        self.assertEqual(response.status_code, 301)

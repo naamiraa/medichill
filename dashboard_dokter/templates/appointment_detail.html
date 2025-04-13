@@ -212,11 +212,17 @@
             {% endif %}
     
             <div class="button-group">
-                <button type="button" class="prescription-btn">Resep Obat</button>
+                <button type="button" class="prescription-btn" onclick="submitPrescriptionForm()">Resep Obat</button>
                 {% if booking.status != "Selesai" %}
                     <button type="submit" class="submit-btn">Submit</button>
                 {% endif %}
             </div>
+        </form>
+
+        <form id="prescriptionForm" action="http://localhost:8002/" method="GET" target="_blank">
+            <input type="hidden" name="booking_id" value="{{ booking.id }}">
+            <input type="hidden" name="pasien_id" value="{{ booking.pasien.id }}">
+            <input type="hidden" name="dokter_id" value="{{ booking.dokter.id }}">
         </form>
     
         {% if messages %}
@@ -227,6 +233,10 @@
             </div>
         {% endif %}
     </div>
+    
+    <script>
+        function submitPrescriptionForm() {document.getElementById("prescriptionForm").submit();}
+    </script>
 </body>
 </html>
 {% endblock %}

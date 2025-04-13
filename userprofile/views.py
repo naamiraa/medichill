@@ -1,3 +1,5 @@
+from datetime import datetime, time
+from django.http import HttpResponseForbidden
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth import authenticate, login, logout
@@ -43,7 +45,7 @@ def register_view(request):
         if form.is_valid():
             user = form.save(commit=False)
             user.username = form.cleaned_data['email']
-            user.user_type =  form.cleaned_data['user_type'] # Use email as username
+            user.user_type =  form.cleaned_data['user_type']
             user.save()
             
             if user.user_type == 'patient':
@@ -64,57 +66,162 @@ def register_view(request):
     
     return render(request, 'register.html', {'form': form})
 
+
 # def login_view(request):
+#     if request.user.is_authenticated:
+#         if request.user.user_type == 'patient':
+#             return redirect('landing_booking')
+#         elif request.user.user_type == 'doctor':
+#             return redirect('dashboard_dokter')
+        
+#     if 'failed_login_attempts' not in request.session:
+#         request.session['failed_login_attempts'] = 0
+
 #     if request.method == 'POST':
 #         form = UserLoginForm(request.POST)
 #         if form.is_valid():
 #             email = form.cleaned_data['email']
 #             password = form.cleaned_data['password']
            
+#             if "'" in email or "--" in email:
+#                 messages.error(request, 'Invalid email or password')
+#                 return render(request, 'login.html', {'form': form})
+            
 #             user = authenticate(request, username=email, password=password)
             
 #             if user is not None:
+#                 if request.POST.get('remember_me'):
+#                     request.session.set_expiry(30 * 24 * 60 * 60)
+#                 else:
+#                     request.session.set_expiry(0)
 #                 login(request, user)
-#                 return redirect('landing_booking')  
+
+#                 if user.user_type == 'patient':
+#                     return redirect('landing_booking')
+#                 elif user.user_type == 'doctor':
+#                     return redirect('dashboard_dokter')
+                
 #             else:
 #                 messages.error(request, 'Invalid email or password')
+#                 request.session['failed_login_attempts'] += 1
+                
+#                 if request.session['failed_login_attempts'] >= 5:
+#                     form.add_error(None, 'Multiple failed login attempts detected. Please ensure you are using correct credentials.')
+#                 else:
+#                     form.add_error(None, 'Invalid email or password')
 #     else:
 #         form = UserLoginForm()
     
 #     return render(request, 'login.html', {'form': form})
 
-
 def login_view(request):
+    if request.user.is_authenticated:
+        if request.user.user_type == 'patient':
+            return redirect('landing_booking')
+        elif request.user.user_type == 'doctor':
+            return redirect('dashboard_dokter')
+    
+    if 'failed_login_attempts' not in request.session or isinstance(request.session['failed_login_attempts'], int):
+        request.session['failed_login_attempts'] = {}
+    
     if request.method == 'POST':
         form = UserLoginForm(request.POST)
         if form.is_valid():
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
-           
+            
+            if "'" in email or "--" in email or ";" in email:
+                messages.error(request, 'Invalid email format')
+                return render(request, 'login.html', {'form': form})
+            
+            attempts_dict = request.session['failed_login_attempts']
+            email_key = email.lower()  
+            
+            if email_key not in attempts_dict:
+                attempts_dict[email_key] = {
+                    'count': 0,
+                    'last_attempt': None
+                }
+            
+            email_attempts = attempts_dict[email_key]
+            
+            if email_attempts['count'] >= 5 and email_attempts['last_attempt']:
+                from datetime import datetime, timedelta
+                
+                last_attempt = datetime.fromisoformat(email_attempts['last_attempt'])
+                cooldown_time = timedelta(minutes=15)
+                current_time = datetime.now()
+                time_passed = current_time - last_attempt
+                
+                if time_passed < cooldown_time:
+                    remaining_seconds = (cooldown_time - time_passed).seconds
+                    remaining_minutes = remaining_seconds // 60 + 1
+                    messages.error(request, f'Too many failed login attempts. Please try again in {remaining_minutes} minutes.')
+                    return render(request, 'login.html', {'form': form, 'blocked': True})
+                else:
+                    email_attempts['count'] = 0
+            
             user = authenticate(request, username=email, password=password)
             
             if user is not None:
+                if email_key in attempts_dict:
+                    attempts_dict[email_key]['count'] = 0
+                request.session['failed_login_attempts'] = attempts_dict
+                request.session.modified = True
+                
+                if request.POST.get('remember_me'):
+                    request.session.set_expiry(30 * 24 * 60 * 60) 
+                else:
+                    request.session.set_expiry(0) 
+                
                 login(request, user)
+                
+                from django.utils import timezone
+                user.last_login = timezone.now()
+                user.save()
                 
                 if user.user_type == 'patient':
                     return redirect('landing_booking')
                 elif user.user_type == 'doctor':
                     return redirect('dashboard_dokter')
-                
             else:
+                from datetime import datetime
+                
+                email_attempts['count'] += 1
+                email_attempts['last_attempt'] = datetime.now().isoformat()
+                attempts_dict[email_key] = email_attempts
+                request.session['failed_login_attempts'] = attempts_dict
+                request.session.modified = True 
+
+                import time
+                time.sleep(0.5)
+                
+                if email_attempts['count'] >= 5:
+                    messages.error(request, 'Too many failed login attempts. This account is now locked for 15 minutes.')
+                    return render(request, 'login.html', {'form': form, 'blocked': True})
+                elif email_attempts['count'] >= 3:
+                    attempts_left = 5 - email_attempts['count']
+                    form.add_error(None, f'Invalid email or password. {attempts_left} attempts remaining before temporary lockout.')
+                else:
+                    form.add_error(None, 'Invalid email or password')
                 messages.error(request, 'Invalid email or password')
     else:
         form = UserLoginForm()
     
     return render(request, 'login.html', {'form': form})
 
-
 def logout_view(request):
     logout(request)
     return redirect('login')
 
 def landing_page(request):
+    if request.user.is_authenticated:
+        if request.user.user_type == 'patient':
+            return redirect('landing_booking')
+        elif request.user.user_type == 'doctor':
+            return redirect('dashboard_dokter')
     return render(request, 'landing_page.html')
+
 
 @login_required
 def profile_view(request):
@@ -151,9 +258,17 @@ def profile_view(request):
 
 @login_required
 def edit_patient_profile(request):
+    if request.user.user_type != 'patient':
+        return HttpResponseForbidden("Only Patients can access this page.")
     patient_profile, created = PatientProfile.objects.get_or_create(user=request.user) 
-
+    
+    if patient_profile.user != request.user:
+        return HttpResponseForbidden("You are not allowed to edit this profile.")
+    
     if request.method == 'POST':
+        if 'user_id' in request.POST and int(request.POST['user_id']) != request.user.id:
+            return HttpResponseForbidden("Attempted to modify another user's profile.")
+        
         user_form = UserUpdateForm(request.POST, instance=request.user)
         profile_form = PatientProfileForm(request.POST, instance=patient_profile)
 
@@ -175,16 +290,23 @@ def edit_patient_profile(request):
     
 @login_required
 def edit_doctor_profile(request):
-    doctor_profile, created = DoctorProfile.objects.get_or_create(user=request.user)  # Pastikan profil dokter ada
+    if request.user.user_type != 'doctor':
+        return HttpResponseForbidden("Only doctors can access this page.")
+    
+    doctor_profile, created = DoctorProfile.objects.get_or_create(user=request.user)
 
+    if doctor_profile.user != request.user:
+        return HttpResponseForbidden("You are not allowed to edit this profile.")
     if request.method == 'POST':
+        if 'user_id' in request.POST and int(request.POST['user_id']) != request.user.id:
+            return HttpResponseForbidden("Attempted to modify another user's profile.")
         user_form = UserUpdateForm(request.POST, instance=request.user)
         profile_form = DoctorProfileForm(request.POST, instance=doctor_profile)
 
         if user_form.is_valid() and profile_form.is_valid():
             user_form.save()
             profile_form.save()
-            return redirect('profile')  # Redirect ke halaman profil dokter setelah edit sukses
+            return redirect('profile') 
     else:
         user_form = UserUpdateForm(instance=request.user)
         profile_form = DoctorProfileForm(instance=doctor_profile)

@@ -241,6 +241,7 @@
 <body>
     <form id="bookingForm" method="POST" action="{% url 'create_book' pk=dokter.pk %}">
         {% csrf_token %}
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
         <input type="hidden" name="dokter_id" value="{{ dokter.id }}">
         <input type="hidden" id="selectedDate" name="tanggal">
         <input type="hidden" id="selectedTime" name="jam">
@@ -248,8 +249,8 @@
     
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: 10px;">
         <div style="display: flex; align-items: center; gap: 15px;">
-            <img src="{% if dokter.user.gambar %}{{ dokter.user.gambar.url }}{% else %}https://leman-clinic.ch/wp-content/uploads/2018/11/02.jpg{% endif %}" 
-               alt="Dr. {{ nama_dokter }}"
+            <img src="{{ gambar }}"
+               alt="dr. {{ doctor.nama_dokter }}"
                style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #3498db;">
           <div>
             <h1 style="margin: 0; color: #2c3e50;">dr. {{ nama_dokter }}</h1>
@@ -306,7 +307,7 @@
             <div class="success-title">Booking Success!</div>
             
             <div class="doctor-info">
-                <img src="{% if dokter.user.gambar %}{{ dokter.user.gambar.url }}{% else %}https://leman-clinic.ch/wp-content/uploads/2018/11/02.jpg{% endif %}" 
+                <img src="{{ gambar }}" 
                     alt="Dr. {{ nama_dokter }}"
                     style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #3498db;">
                 <div class="doctor-details">
@@ -422,7 +423,7 @@
             const formattedDate = new Date(selectedDate).toLocaleDateString('en-US', options);
             
             document.getElementById('popupDate').textContent = formattedDate;
-            document.getElementById('ticketNumber').textContent = data.nomor_antrian;
+            document.getElementById('ticketNumber').textContent = data.queue_number;;
             document.getElementById('bookingPopup').style.display = 'flex';
         }
         

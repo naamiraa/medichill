@@ -24,6 +24,10 @@
                     {% if user.is_authenticated %}
                     <a href="#" class="text-gray-600 hover:text-[#10217D] hover:font-bold">Healthcare</a>
                     <a href="#" class="text-gray-600 hover:text-[#10217D] hover:font-bold">Medicines</a>
+                    {% if user.user_type == 'patient' or user.user_type == 'Pasien' %}
+                    <a href="{% url 'dashboard_pasien:my_reservation' %}"
+                        class="text-gray-600 hover:text-[#10217D] hover:font-bold">Appointment</a>
+                    {% endif %}
                     <a href="{% url 'profile' %}" class="text-gray-600 hover:text-[#10217D] hover:font-bold">Profile</a>
                     <a href="{% url 'landing_booking' %}"
                         class="bg-[#10217D] text-white px-4 py-2 rounded-full hover:bg-[#000527]">Consult Online</a>
@@ -59,6 +63,10 @@
                     class="block text-gray-600 hover:text-[#10217D] px-3 py-2 rounded font-semibold">Healthcare</a>
                 <a href="#"
                     class="block text-gray-600 hover:text-[#10217D] px-3 py-2 rounded font-semibold">Medicines</a>
+                {% if user.user_type == 'patient' or user.user_type == 'Pasien' %}
+                <a href="{% url 'dashboard_pasien:my_reservation' %}"
+                    class="block text-gray-600 hover:text-[#10217D] px-3 py-2 rounded font-semibold">Appointment</a>
+                {% endif %}
                 <a href="{% url 'profile' %}"
                     class="block text-gray-600 hover:text-[#10217D] px-3 py-2 rounded font-semibold">Profile</a>
                 <a href="{% url 'landing_booking' %}"
