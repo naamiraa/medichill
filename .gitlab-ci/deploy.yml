@@ -17,13 +17,6 @@ migrate:
   image: python:3.9
   script:
     - pip install -r requirements.txt
-    - python manage.py migrate booking 0003 --fake
-    # Lalu jalankan migrasi problematik dengan force
-    - python manage.py migrate booking 0004 --fake
-    # Terakhir jalankan semua migrasi lainnya
-    - python manage.py migrate booking 0005 --fake
-    - python manage.py migrate booking 0006 --fake
-    - python manage.py migrate booking 0008 --fake
     - python manage.py migrate
   only:
     - tags
