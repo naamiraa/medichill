@@ -96,7 +96,6 @@ class TestDashboardPasien(TestCase):
         self.detail_url = lambda booking_id: reverse('dashboard_pasien:detail', args=[booking_id])
 
     def _get_response(self, request):
-        """Helper method to apply session/auth middleware to requests"""
         middleware = SessionMiddleware(lambda req: None)
         middleware.process_request(request)
         request.session.save()
@@ -181,3 +180,36 @@ class TestDashboardPasien(TestCase):
 
         self.assertNotIn("Traceback", response.content.decode())
         self.assertNotIn("Exception Type", response.content.decode())
+
+    # XSS
+    def test_xss_protection(self):
+        xss_payload = '<script>alert("XSS")</script>'
+        
+        xss_booking = Booking.objects.create(
+            dokter=self.doctor_profile,
+            pasien=self.patient_profile,
+            tanggal=date.today(),
+            jam='09:00',
+            status=xss_payload
+        )
+        
+        self.client.login(username='patient', password='Patient_pass123')
+        response = self.client.get(self.detail_url(xss_booking.id))
+        
+        content = response.content.decode('utf-8')
+        self.assertNotIn(xss_payload, content)
+        self.assertIn('&lt;script&gt;', content)
+
+    # SSRF
+    @patch('requests.get')
+    def test_no_external_request_in_detail_view(self, mock_get):
+        self.client.login(username='patient2', password='Patient_pass123')
+        self.client.get(self.detail_url(self.booking_2.id))
+        mock_get.assert_not_called()
+
+
+    # CSRF
+    def test_csrf_token_not_required_for_get(self):
+        self.client.login(username='patient', password='Patient_pass123')
+        response = self.client.get(self.reservation_history_url)
+        self.assertEqual(response.status_code, 200)
