@@ -118,7 +118,8 @@ def create_booking(request, pk):
             }, status=400)
         
         # Check date is not in past
-        if booking_date < timezone.now().date():
+        now = timezone.now()
+        if booking_date < now.date() or (booking_date == now.date() and booking_time < now.time()):
             return JsonResponse({
                 'success': False,
                 'message': 'Cannot book appointments in the past'
