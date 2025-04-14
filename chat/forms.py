@@ -7,6 +7,9 @@ from .models import ChatMessage
 def no_external_links(value):
     if re.search(r'https?://', value):
         raise ValidationError("Pesan tidak boleh mengandung link eksternal.")
+def no_html_entities(value):
+    if re.search(r'&lt;|&gt;|&amp;|&quot;|&#x27;|&#x2F;', value):
+        raise ValidationError("Pesan tidak boleh mengandung karakter HTML encoded.")
 
 class ChatForm(forms.ModelForm):
     message = forms.CharField(
@@ -15,7 +18,8 @@ class ChatForm(forms.ModelForm):
                 regex=r'^[^<>{}]*$',
                 message="Pesan tidak boleh mengandung karakter < > { }"
             ),
-            no_external_links
+            no_external_links,
+            no_html_entities
         ],
         widget=forms.Textarea(attrs={
             'placeholder': 'Tulis pesan...',
