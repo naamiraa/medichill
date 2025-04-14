@@ -13,6 +13,27 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        # First remove the foreign key constraints
+        migrations.AlterField(
+            model_name='booking',
+            name='dokter',
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                to='booking.doctor',
+                db_constraint=False,  # This prevents the constraint from being created
+            ),
+        ),
+        migrations.AlterField(
+            model_name='practiceschedule',
+            name='doctor',
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                to='booking.doctor',
+                db_constraint=False,  # This prevents the constraint from being created
+            ),
+        ),
+        
+        # Then make the changes to the models
         migrations.RemoveField(
             model_name='booking',
             name='nomor_antrian',
@@ -22,16 +43,20 @@ class Migration(migrations.Migration):
             name='nomor_tiket',
             field=models.CharField(help_text='Nomor tiket booking', max_length=20, null=True, unique=True),
         ),
+        
+        # Add the new UUID fields
         migrations.AddField(
             model_name='doctor',
             name='id',
-            field=models.UUIDField(default=uuid.uuid4, editable=False, unique=True, serialize=False),
+            field=models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False),
         ),
         migrations.AddField(
             model_name='patient',
             name='id',
-            field=models.UUIDField(default=uuid.uuid4, editable=False, unique=True, serialize=False),
+            field=models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False),
         ),
+        
+        # Finally update the OneToOne relationships
         migrations.AlterField(
             model_name='doctor',
             name='user',
@@ -42,4 +67,7 @@ class Migration(migrations.Migration):
             name='user',
             field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='patient_profile', to=settings.AUTH_USER_MODEL),
         ),
+        
+        # Recreate the foreign key constraints if needed
+        # (Add these in a subsequent migration if you want to re-establish the constraints)
     ]
