@@ -144,7 +144,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CSRF_TRUSTED_ORIGINS = [
     'https://kelompok-59-medichill.pkpl.cs.ui.ac.id',
-
+    'https://kelompok-59-pharmachill.pkpl.cs.ui.ac.id',
 ]
 
 LOGGING = {
