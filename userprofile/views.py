@@ -6,38 +6,38 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from .forms import DoctorProfileForm, UserRegistrationForm, UserLoginForm
 from userprofile.models import CustomUser, DoctorProfile, PatientProfile
-from .forms import UserUpdateForm, DoctorRegistrationForm, PatientProfileForm
+from .forms import UserUpdateForm, PatientProfileForm
 
 
 def is_staff_user(user):
     return user.is_staff
 
-@user_passes_test(is_staff_user)
-def doctor_register(request):
-    if request.method == 'POST':
-        form = DoctorRegistrationForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            user.user_type = 'doctor'
-            user.save()
+# @user_passes_test(is_staff_user)
+# def doctor_register(request):
+#     if request.method == 'POST':
+#         form = DoctorRegistrationForm(request.POST)
+#         if form.is_valid():
+#             user = form.save()
+#             user.user_type = 'doctor'
+#             user.save()
 
-            DoctorProfile.objects.create(
-                user=user,
-                speciality=form.cleaned_data.get('speciality'),
-                medical_practice_license=form.cleaned_data.get('medical_practice_license'),
-                practice_days=form.cleaned_data.get('practice_days'),
-                start_time=form.cleaned_data.get('start_time'),
-                end_time=form.cleaned_data.get('end_time'),
-                age=form.cleaned_data.get('age')
-            )
+#             DoctorProfile.objects.create(
+#                 user=user,
+#                 speciality=form.cleaned_data.get('speciality'),
+#                 medical_practice_license=form.cleaned_data.get('medical_practice_license'),
+#                 practice_days=form.cleaned_data.get('practice_days'),
+#                 start_time=form.cleaned_data.get('start_time'),
+#                 end_time=form.cleaned_data.get('end_time'),
+#                 age=form.cleaned_data.get('age')
+#             )
 
-            login(request, user)
-            messages.success(request, 'Doctor registration successful!')
-            return redirect('booking') 
-    else:
-        form = DoctorRegistrationForm()
+#             login(request, user)
+#             messages.success(request, 'Doctor registration successful!')
+#             return redirect('booking') 
+#     else:
+#         form = DoctorRegistrationForm()
 
-    return render(request, 'doctor_register.html', {'form': form, 'user_type': 'doctor'})
+#     return render(request, 'doctor_register.html', {'form': form, 'user_type': 'doctor'})
 
 def register_view(request):
     if request.method == 'POST':
@@ -66,53 +66,6 @@ def register_view(request):
     
     return render(request, 'register.html', {'form': form})
 
-
-# def login_view(request):
-#     if request.user.is_authenticated:
-#         if request.user.user_type == 'patient':
-#             return redirect('landing_booking')
-#         elif request.user.user_type == 'doctor':
-#             return redirect('dashboard_dokter')
-        
-#     if 'failed_login_attempts' not in request.session:
-#         request.session['failed_login_attempts'] = 0
-
-#     if request.method == 'POST':
-#         form = UserLoginForm(request.POST)
-#         if form.is_valid():
-#             email = form.cleaned_data['email']
-#             password = form.cleaned_data['password']
-           
-#             if "'" in email or "--" in email:
-#                 messages.error(request, 'Invalid email or password')
-#                 return render(request, 'login.html', {'form': form})
-            
-#             user = authenticate(request, username=email, password=password)
-            
-#             if user is not None:
-#                 if request.POST.get('remember_me'):
-#                     request.session.set_expiry(30 * 24 * 60 * 60)
-#                 else:
-#                     request.session.set_expiry(0)
-#                 login(request, user)
-
-#                 if user.user_type == 'patient':
-#                     return redirect('landing_booking')
-#                 elif user.user_type == 'doctor':
-#                     return redirect('dashboard_dokter')
-                
-#             else:
-#                 messages.error(request, 'Invalid email or password')
-#                 request.session['failed_login_attempts'] += 1
-                
-#                 if request.session['failed_login_attempts'] >= 5:
-#                     form.add_error(None, 'Multiple failed login attempts detected. Please ensure you are using correct credentials.')
-#                 else:
-#                     form.add_error(None, 'Invalid email or password')
-#     else:
-#         form = UserLoginForm()
-    
-#     return render(request, 'login.html', {'form': form})
 
 def login_view(request):
     if request.user.is_authenticated:
@@ -318,52 +271,4 @@ def edit_doctor_profile(request):
         'profile': doctor_profile,
     })
 
-# @login_required
-# def edit_doctor_profile(request):
-#     """View untuk mengedit profil dokter"""
-#     if request.method == 'POST':
-#         user_form = UserUpdateForm(request.POST, instance=request.user)
-#         profile_form = DoctorProfileForm(request.POST, instance=getattr(request.user, 'doctorprofile', None))
 
-#         if user_form.is_valid() and profile_form.is_valid():
-#             user_form.save()
-#             profile_form.save()
-#             return redirect('profile')
-
-#     else:
-#         user_form = UserUpdateForm(instance=request.user)
-#         profile_form = DoctorProfileForm(instance=getattr(request.user, 'doctorprofile', None))
-
-#     return render(request, 'edit_doctor.html', {
-#         'user_form': user_form,
-#         'profile_form': profile_form
-#     })
-
-# @login_required
-# def profile_view(request):
-#     if request.method == 'POST':
-#         user_form = UserUpdateForm(request.POST, instance=request.user)
-        
-#         if request.user.user_type == 'doctor':
-#             profile_form = DoctorProfileForm(request.POST, instance=request.user.doctorprofile)
-#         else:
-#             profile_form = PatientProfileForm(request.POST, instance=request.user.patientprofile)
-        
-#         if user_form.is_valid() and profile_form.is_valid():
-#             user_form.save()
-#             profile_form.save()
-#             return redirect('profile')
-#     else:
-#         user_form = UserUpdateForm(instance=request.user)
-        
-#         if request.user.user_type == 'doctor':
-#             profile_form = DoctorProfileForm(instance=request.user.doctorprofile)
-#             template = 'profiles/doctor_profile.html'
-#         else:
-#             profile_form = PatientProfileForm(instance=request.user.patientprofile)
-#             template = 'profiles/patient_profile.html'
-    
-#     return render(request, template, {
-#         'user_form': user_form,
-#         'profile_form': profile_form
-#     })
