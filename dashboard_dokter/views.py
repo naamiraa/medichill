@@ -24,6 +24,9 @@ def is_valid_text(text):
 
 @login_required
 def dashboard_dokter(request):
+    if request.user.user_type != "doctor":
+        return HttpResponseForbidden("Kamu tidak punya akses ke halaman ini.")
+    
     bookings = Booking.objects.filter(dokter__user=request.user)
     
     bookings_with_status = []
@@ -42,7 +45,6 @@ def dashboard_dokter(request):
             "form_status": form_status
         })
     
-    # Urutkan: yang "Selesai" ditaruh di bawah
     bookings_with_status.sort(key=lambda b: (b["form_status"] == "Selesai", b["booking"].tanggal, b["booking"].jam))
 
     return render(request, 'dashboard_dokter.html', {'bookings': bookings_with_status})
