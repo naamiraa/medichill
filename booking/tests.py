@@ -160,11 +160,18 @@ class BookingTestCase(TestCase):
 
     def test_create_booking_on_wrong_day(self):
         self.client.login(username='testpatient@gmail.com', password='Testpass123')
-        # Calculate next Sunday
+
+        # Set ke Senin terdekat dulu
         today = timezone.now().date()
-        days_until_sunday = (6 - today.weekday()) % 7
-        next_sunday = today + timedelta(days=days_until_sunday)
+        days_until_monday = (0 - today.weekday()) % 7  # 0 = Monday
+        if days_until_monday == 0:
+            next_monday = today
+        else:
+            next_monday = today + timedelta(days=days_until_monday)
         
+        # Dari Senin, cari Minggu berikutnya
+        next_sunday = next_monday + timedelta(days=6)
+
         response = self.client.post(
             reverse('create_book', kwargs={'pk': self.doctor_profile.pk}),
             data={
@@ -174,6 +181,7 @@ class BookingTestCase(TestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertIn('Doctor is not available on Sunday', response.json()['message'])
+
 
     def test_booking_requires_login(self):
         today = timezone.now().date()
