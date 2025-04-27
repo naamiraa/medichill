@@ -12,7 +12,7 @@ deploy:
     - if: $CI_COMMIT_TAG
     - if: $IMAGE_VERSION
 
-deploy:
+migrate:
   stage: deploy
   image: python:3.9
   script:
@@ -21,4 +21,3 @@ deploy:
     - python manage.py shell -c "from django.contrib.auth import get_user_model; User = get_user_model(); if not User.objects.filter(username='admin@example.com').exists(): User.objects.create_superuser('admin@example.com', 'admin@example.com', 'password')"
   only:
     - tags
-
