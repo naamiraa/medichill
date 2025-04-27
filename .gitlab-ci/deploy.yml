@@ -28,7 +28,7 @@ migrate:
           print("Superuser already exists.")
       except User.DoesNotExist:
           user = User.objects.create_superuser(
-              username="admin",
+              username="admin@example.com",
               email="admin@example.com",
               password="adminpassword",
               full_name="Admin User",
