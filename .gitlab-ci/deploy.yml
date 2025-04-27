@@ -18,5 +18,7 @@ migrate:
   script:
     - pip install -r requirements.txt
     - python manage.py migrate
+    - echo "from django.contrib.auth.models import User; User.objects.filter(username='admin@example.com').exists() or User.objects.create_superuser('admin@example.com', 'admin@example.com', 'password')" | python manage.py shell
+
   only:
     - tags
