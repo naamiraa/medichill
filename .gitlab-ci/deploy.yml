@@ -18,5 +18,23 @@ migrate:
   script:
     - pip install -r requirements.txt
     - python manage.py migrate
+    - echo "Creating superuser..."
+    - |
+      python manage.py shell <<EOF
+      from django.contrib.auth import get_user_model
+      User = get_user_model()
+      try:
+          user = User.objects.get(username="admin")
+          print("Superuser already exists.")
+      except User.DoesNotExist:
+          user = User.objects.create_superuser(
+              username="admin",
+              email="admin@example.com",
+              password="adminpassword",
+              full_name="Admin User",
+              phone_number="+628123456789"
+          )
+          print("Superuser created.")
+      EOF
   only:
     - tags
