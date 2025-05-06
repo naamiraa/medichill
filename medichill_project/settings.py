@@ -27,7 +27,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-ybj_h48oa2c9z+42c5am5hb@0g^ak2(9&xv8^zivy&(u2p_t#l'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "kelompok-59-medichill.pkpl.cs.ui.ac.id"]
 
